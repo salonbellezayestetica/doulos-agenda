@@ -19,6 +19,14 @@ input[type=color]{height:48px;padding:4px}
 button{cursor:pointer;background:var(--blue);border:0;border-radius:11px;color:white;padding:13px 20px;font:inherit;font-size:14px;font-weight:700;margin-top:20px}
 button.secondary{background:#e6effe;color:var(--navy)}
 button:disabled{opacity:.55;cursor:wait}
+.logo-tools{margin-top:18px;padding:18px;border:1px solid #e1e6f3;border-radius:14px;background:#fbfcff}
+.logo-tools h2{font-size:18px;margin:0 0 8px}.logo-preview{display:flex;align-items:center;gap:14px;margin:12px 0}
+.logo-preview img{width:110px;height:85px;object-fit:contain;border:1px dashed #cdd5e7;border-radius:10px;background:#fff;padding:8px}
+.palette-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.palette-option{border:1px solid #dce3ef;background:#fff;border-radius:12px;padding:12px;margin:0;text-align:left;color:var(--navy);cursor:pointer}
+.palette-option:hover,.palette-option:focus{border-color:var(--blue);outline:2px solid #0075ff20}
+.swatches{display:flex;gap:6px;margin-bottom:9px}.swatches i{height:27px;flex:1;border-radius:7px;border:1px solid #00000012}
+.palette-option strong{font-size:12px}.hint{font-size:12px;color:#62718e;margin:7px 0 0}
 .hidden{display:none!important}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
 .alert{font-size:13px;min-height:20px;margin-top:13px;color:#ad2635}
@@ -59,7 +67,15 @@ button:disabled{opacity:.55;cursor:wait}
 <label>Color principal<input id="primaryColor" type="color" value="#1B2456"></label>
 <label>Color secundario<input id="secondaryColor" type="color" value="#58A5FF"></label>
 </div>
-<label>URL del logo<input id="logoUrl" type="url" maxlength="1500" placeholder="https://..."></label>
+<label>URL del logo (PNG)<input id="logoUrl" type="url" maxlength="1500" placeholder="https://tu-dominio.com/logo.png"></label>
+<div class="logo-tools">
+<h2>Identidad visual del negocio</h2>
+<p class="small">Pega una dirección pública de una imagen PNG. Analizaremos sus colores para sugerir combinaciones que podrás elegir.</p>
+<div class="logo-preview"><img id="logoPreview" alt="Vista previa del logo" hidden><span id="logoPreviewHint" class="small">La vista previa del logo aparecerá aquí.</span></div>
+<div class="actions"><button type="button" class="secondary" id="analyzeLogoButton">Analizar logo y generar paletas</button></div>
+<p id="paletteMessage" class="alert" role="status"></p>
+<div id="paletteList" class="palette-list" aria-live="polite"></div>
+</div>
 <label>URL de la portada<input id="coverUrl" type="url" maxlength="1500" placeholder="https://..."></label>
 <p class="small">En esta primera versión se utilizan enlaces de imagen. La carga directa de fotografías se añadirá después.</p>
 <button id="saveButton" type="submit">Guardar personalización</button>
@@ -82,6 +98,48 @@ function leaveRecovery(){$('recoverySection').classList.add('hidden');inRecovery
 function status(id,message,ok){const el=$(id);el.textContent=message||'';el.classList.toggle('good',!!ok)}
 function showLogged(logged){if(inRecovery)return;$('loginSection').classList.toggle('hidden',logged);$('adminSection').classList.toggle('hidden',!logged)}
 function val(id){return $(id).value.trim()}
+function hex(r,g,b){return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('').toUpperCase()}
+function adjust(hexColor,amount){const n=parseInt(hexColor.slice(1),16);return hex((n>>16)+amount,(n>>8&255)+amount,(n&255)+amount)}
+function buildPalettes(colors){
+const pairs=[];const add=(a,b,label)=>{if(a&&b&&!pairs.some(p=>p.primary===a&&p.secondary===b))pairs.push({primary:a,secondary:b,label})};
+if(colors.length>1)add(colors[0],colors[1],'Colores principales del logo');
+if(colors.length>2)add(colors[0],colors[2],'Combinación del logo');
+if(colors.length)add(colors[0],adjust(colors[0],colors[0].toLowerCase()==='#ffffff'?-75:55),'Color principal y tono suave');
+if(colors.length>1)add(colors[1],colors[0],'Combinación alternativa');
+return pairs.slice(0,4)
+}
+function showPalettes(colors){
+const root=$('paletteList');root.replaceChildren();
+buildPalettes(colors).forEach((p)=>{
+const button=document.createElement('button');button.type='button';button.className='palette-option';
+const sw=document.createElement('span');sw.className='swatches';
+[p.primary,p.secondary].forEach(color=>{const chip=document.createElement('i');chip.style.backgroundColor=color;sw.appendChild(chip)});
+const title=document.createElement('strong');title.textContent=p.label;
+button.append(sw,title);button.addEventListener('click',()=>{$('primaryColor').value=p.primary;$('secondaryColor').value=p.secondary;status('paletteMessage','Paleta seleccionada. Guarda la personalización para aplicarla.',true)});
+root.appendChild(button)
+})
+}
+async function analyzeLogo(){
+const url=val('logoUrl');const button=$('analyzeLogoButton');
+if(!url)return status('paletteMessage','Primero pega la URL pública del logo en formato PNG.');
+let parsed;try{parsed=new URL(url)}catch(_){return status('paletteMessage','La dirección del logo no es válida.')}
+if(!['https:','http:'].includes(parsed.protocol)||!parsed.pathname.toLowerCase().endsWith('.png'))return status('paletteMessage','Usa una URL pública que termine en .png.');
+button.disabled=true;status('paletteMessage','Analizando los colores del logo…');
+const img=$('logoPreview');img.hidden=false;img.src=url;$('logoPreviewHint').hidden=true;
+try{
+const image=new Image();image.crossOrigin='anonymous';
+const loaded=new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error('No se pudo cargar la imagen. Comprueba que el enlace sea público y termine en .png.'))});
+image.src=url;await loaded;
+const canvas=document.createElement('canvas');const w=80,h=Math.max(1,Math.round(image.height*80/image.width));canvas.width=w;canvas.height=h;
+const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,w,h);
+const pixels=ctx.getImageData(0,0,w,h).data;const buckets=new Map();
+for(let i=0;i<pixels.length;i+=4){const alpha=pixels[i+3];if(alpha<150)continue;const r=Math.round(pixels[i]/32)*32,g=Math.round(pixels[i+1]/32)*32,b=Math.round(pixels[i+2]/32)*32;if(Math.max(r,g,b)>245&&Math.min(r,g,b)>220)continue;const key=hex(r,g,b);buckets.set(key,(buckets.get(key)||0)+1)}
+const colors=[...buckets.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);
+if(!colors.length)throw Error('No se encontraron colores visibles en el logo.');
+showPalettes(colors);status('paletteMessage','Colores detectados: '+colors.join(' · ')+'. Elige una combinación y guarda los cambios.',true)
+}catch(e){$('paletteList').replaceChildren();status('paletteMessage',e.message.includes('tainted')||e.name==='SecurityError'?'El servidor del logo no permite analizar sus colores desde esta página (CORS). Sube el PNG al mismo sitio de tu agenda o usa otro enlace público que permita el análisis.':e.message)}
+finally{button.disabled=false}
+}
 function fill(data){$('businessName').value=data.business_name||'';$('contactEmail').value=data.contact_email||'';$('contactPhone').value=data.contact_phone||'';$('timezone').value=data.timezone||'America/Bogota';$('primaryColor').value=/^#[0-9a-f]{6}$/i.test(data.primary_color||'')?data.primary_color:'#1B2456';$('secondaryColor').value=/^#[0-9a-f]{6}$/i.test(data.secondary_color||'')?data.secondary_color:'#58A5FF';$('logoUrl').value=data.logo_url||'';$('coverUrl').value=data.cover_image_url||''}
 async function loadSettings(){
 form.classList.add('hidden');status('adminMessage','');status('saveMessage','');
@@ -142,6 +200,8 @@ e.preventDefault();const btn=$('loginButton');btn.disabled=true;status('loginMes
 try{const {error}=await client.auth.signInWithPassword({email:val('email'),password:$('password').value});if(error){status('loginMessage','No se pudo iniciar sesión. Comprueba el correo y la contraseña.');return}$('password').value='';status('loginMessage','');await loadAdmin()}catch(_){status('loginMessage','No se pudo conectar. Inténtalo nuevamente.')}finally{btn.disabled=false}
 });
 $('orgSelect').addEventListener('change',loadSettings);
+$('analyzeLogoButton').addEventListener('click',analyzeLogo);
+$('logoUrl').addEventListener('input',()=>{const img=$('logoPreview');img.hidden=true;img.removeAttribute('src');$('logoPreviewHint').hidden=false;$('paletteList').replaceChildren();status('paletteMessage','')});
 $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();owned=[];currentId=null;form.classList.add('hidden');showLogged(false)});
 form.addEventListener('submit',async e=>{
 e.preventDefault();status('saveMessage','');
