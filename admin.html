@@ -7,7 +7,7 @@
 :root{--navy:#1B2456;--blue:#0075FF;--light:#58A5FF;--bg:#F6F6F6;--ink:#2E2B26}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:"Plus Jakarta Sans",Arial,sans-serif;color:var(--ink)}
 header{background:var(--navy);color:white;padding:22px max(20px,calc((100% - 1020px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px}
-header strong{font-size:20px}header small{display:block;color:#a7caff;letter-spacing:.12em;font-size:10px;margin-top:5px}
+header .brand-logo{width:64px;height:64px;object-fit:contain;border-radius:10px;flex-shrink:0}header .brand-lockup{display:flex;align-items:center;gap:14px}header strong{font-size:20px}header small{display:block;color:#a7caff;letter-spacing:.12em;font-size:10px;margin-top:5px}
 header a{color:white;font-size:13px}
 main{max-width:960px;margin:42px auto;padding:0 20px}
 .panel{background:white;border:1px solid #e1e6f3;border-radius:20px;padding:30px;box-shadow:0 12px 32px #1b245610}
@@ -37,7 +37,7 @@ button:disabled{opacity:.55;cursor:wait}
 .small{font-size:12px;color:#62718e}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:22px}}
 </style></head><body>
-<header><div><strong>Doulos Agenda</strong><small>ADMINISTRACIÓN PRIVADA</small></div><a href="./">Volver a la portada</a></header>
+<header><div class="brand-lockup"><img class="brand-logo" src="data:image/webp;base64,UklGRoQOAABXRUJQVlA4IHgOAAAwUgCdASpoAWgBPnk8nEqko6KhoZVYgJAPCWdu/EMTBDKIIsJSuVJmJ7k9Z95nN1gm9I+S71mfnX/r+4Rz4PMN+5/rA/5v9yve/6AH9c6mX0Kv2R63X+z4MR/ke27/QcsWkd+8EVbAC/Ff6X/qd7Hgr9gLvBxF6TKdi/vPIx+ef6L2F/1564gT5xxeZ9uZ9uZ9uahnnLi8z7cz7cz7cz7cy50o85bsHheFKPOmPyfCz1Xml4Z2Xmfdo/f2Ian/mj2GDgHZebnx///+a6ncIk6GRivCopS///v47N+//deiTlxecF///1wqh///+aXv+FOPOXHE/9VgTu+KaQP////5OheFHnKX36H7tbOPqSgUGAocWxkOHOFiN5Mx1VZgp9fNNe2L8iBEmKmp7yiymKXw7EUUPPXYhxi9k6E8/UEq7Z2xqwiNKrd+JueTX7SEYwFhjnWHVKmkscYqda1g0wNgoLiEv7uRV9WkfjWRr3nEYzIjclRGNnlzNRNVMUwkQOJFMj0HJHZ3iCZrVYVOoEvzsoeZgXbiuYa0GDt6ESqNwhA3rvQ6WI4f57HiKt6ma8NUovb9NP/0tG/mYuIOzwV5R+j8KlWObCiGK0pPPGoXYmNzfLYqaXxN83l/BGvWVUeTPYDI3+25QSyafzVxuFVjQwz+i9YhVuBkTgZh0Tly75wLio3iAo++KkwkGtPEyROQNFeJnjr67kKjWKQuLzyi2+VCQxs2FIbqf9HirbtdRNQgKPOXF5n8ESf//7qRCMljPJmXt4xXhTZwp//1bbZ" alt="Logo Doulos"><div><strong>Doulos Agenda</strong><small>ADMINISTRACIÓN PRIVADA</small></div></div><a href="./">Volver a la portada</a></header>
 <main>
 <section class="panel" id="loginSection">
 <h1>Accede a tu negocio</h1><p>Ingresa con el correo y la contraseña asignados a tu cuenta de Doulos Agenda.</p>
