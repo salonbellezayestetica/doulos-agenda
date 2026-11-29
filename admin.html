@@ -7,7 +7,7 @@
 :root{--navy:#1B2456;--blue:#0075FF;--light:#58A5FF;--bg:#F6F6F6;--ink:#2E2B26}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:"Plus Jakarta Sans",Arial,sans-serif;color:var(--ink)}
 header{background:var(--navy);color:white;padding:22px max(20px,calc((100% - 1020px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px}
-header .brand-mark{display:inline-flex;align-items:center;justify-content:center;min-width:120px;height:58px;color:#fff;font-family:"Bricolage Grotesque",Arial,sans-serif;font-size:43px;font-weight:800;letter-spacing:-.09em;line-height:1;text-shadow:0 0 18px #0875f5,0 0 34px #0875f577}header .brand-lockup{display:flex;align-items:center;gap:14px}header strong{font-size:20px}header small{display:block;color:#a7caff;letter-spacing:.12em;font-size:10px;margin-top:5px}
+header .brand-logo{object-fit:contain;max-width:118px;height:68px;flex-shrink:0}header .unused-mark{display:inline-flex;align-items:center;justify-content:center;min-width:120px;height:58px;color:#fff;font-family:"Bricolage Grotesque",Arial,sans-serif;font-size:43px;font-weight:800;letter-spacing:-.09em;line-height:1;text-shadow:0 0 18px #0875f5,0 0 34px #0875f577}header .brand-lockup{display:flex;align-items:center;gap:14px}header strong{font-size:20px}header small{display:block;color:#a7caff;letter-spacing:.12em;font-size:10px;margin-top:5px}
 header a{color:white;font-size:13px}
 main{max-width:960px;margin:42px auto;padding:0 20px}
 .panel{background:white;border:1px solid #e1e6f3;border-radius:20px;padding:30px;box-shadow:0 12px 32px #1b245610}
@@ -38,7 +38,7 @@ button:disabled{opacity:.55;cursor:wait}
 .small{font-size:12px;color:#62718e}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:22px}}
 </style></head><body>
-<header><div class="brand-lockup"><span class="brand-mark" aria-label="Doulos">doulos</span><div><strong>Doulos Agenda</strong><small>ADMINISTRACIÓN PRIVADA</small></div></div><a href="./">Volver a la portada</a></header>
+<header><div class="brand-lockup"><img class="brand-logo" src="https://fwwhjghxuuguipcnpdlf.supabase.co/storage/v1/object/public/doulos-assets/d3fb4251-ed17-4d42-88d6-00a37f66358c/logo.png" alt="Logo oficial de Doulos" width="118" height="68"><div><strong>Doulos Agenda</strong><small>ADMINISTRACIÓN PRIVADA</small></div></div><a href="./">Volver a la portada</a></header>
 <main>
 <section class="panel" id="loginSection">
 <h1>Accede a tu negocio</h1><p>Ingresa con el correo y la contraseña asignados a tu cuenta de Doulos Agenda.</p>
@@ -253,7 +253,7 @@ finally{btn.disabled=false}
 });
 $('loginForm').addEventListener('submit',async e=>{
 e.preventDefault();const btn=$('loginButton');btn.disabled=true;status('loginMessage','Validando acceso…');
-try{const {error}=await client.auth.signInWithPassword({email:val('email'),password:$('password').value});if(error){status('loginMessage','No se pudo iniciar sesión. Comprueba el correo y la contraseña.');return}$('password').value='';status('loginMessage','');await loadAdmin()}catch(_){status('loginMessage','No se pudo conectar. Inténtalo nuevamente.')}finally{btn.disabled=false}
+try{const {error}=await client.auth.signInWithPassword({email:val('email'),password:$('password').value});if(error){status('loginMessage','No se pudo iniciar sesión: '+error.message);return}$('password').value='';status('loginMessage','');await loadAdmin()}catch(e){status('loginMessage','No se pudo conectar: '+(e?.message||'Inténtalo nuevamente.'))}finally{btn.disabled=false}
 });
 $('orgSelect').addEventListener('change',loadSettings);
 $('analyzeLogoButton').addEventListener('click',analyzeLogo);
