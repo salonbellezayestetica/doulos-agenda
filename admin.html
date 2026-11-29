@@ -22,6 +22,8 @@ button:disabled{opacity:.55;cursor:wait}
 .logo-tools{margin-top:18px;padding:18px;border:1px solid #e1e6f3;border-radius:14px;background:#fbfcff}
 .logo-tools h2{font-size:18px;margin:0 0 8px}.logo-preview{display:flex;align-items:center;gap:14px;margin:12px 0}
 .logo-preview img{width:110px;height:85px;object-fit:contain;border:1px dashed #cdd5e7;border-radius:10px;background:#fff;padding:8px}
+.file-picker{display:block;margin-top:12px;padding:14px;border:1px dashed #b9c9e5;border-radius:12px;background:#fff}
+.file-picker input{margin-top:9px;padding:9px}.file-help{font-size:12px;color:#62718e;margin:7px 0 0}
 .palette-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
 .palette-option{border:1px solid #dce3ef;background:#fff;border-radius:12px;padding:12px;margin:0;text-align:left;color:var(--navy);cursor:pointer}
 .palette-option:hover,.palette-option:focus{border-color:var(--blue);outline:2px solid #0075ff20}
@@ -72,7 +74,11 @@ button:disabled{opacity:.55;cursor:wait}
 <h2>Identidad visual del negocio</h2>
 <p class="small">Pega la URL pública de la imagen de tu logo (PNG, JPG o WEBP). Analizaremos sus colores para sugerir combinaciones que podrás elegir.</p>
 <div class="logo-preview"><img id="logoPreview" alt="Vista previa del logo" hidden><span id="logoPreviewHint" class="small">La vista previa del logo aparecerá aquí.</span></div>
-<div class="actions"><button type="button" class="secondary" id="analyzeLogoButton">Analizar logo y generar paletas</button></div>
+<label class="file-picker">Selecciona el logo desde tu computador
+<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp">
+<p class="file-help">Formatos permitidos: PNG, JPG o WEBP. Tamaño máximo: 5 MB.</p>
+</label>
+<div class="actions"><button type="button" id="uploadLogoButton">Subir logo</button><button type="button" class="secondary" id="analyzeLogoButton">Analizar logo y generar paletas</button></div>
 <p id="paletteMessage" class="alert" role="status"></p>
 <div id="paletteList" class="palette-list" aria-live="polite"></div>
 </div>
@@ -118,6 +124,27 @@ const title=document.createElement('strong');title.textContent=p.label;
 button.append(sw,title);button.addEventListener('click',()=>{$('primaryColor').value=p.primary;$('secondaryColor').value=p.secondary;status('paletteMessage','Paleta seleccionada. Guarda la personalización para aplicarla.',true)});
 root.appendChild(button)
 })
+}
+async function uploadLogo(){
+const file=$('logoFile').files?.[0];const button=$('uploadLogoButton');
+if(!file)return status('paletteMessage','Primero selecciona una imagen desde tu computador.');
+const allowed=['image/png','image/jpeg','image/webp'];
+if(!allowed.includes(file.type))return status('paletteMessage','El archivo debe ser PNG, JPG o WEBP.');
+if(file.size>5*1024*1024)return status('paletteMessage','La imagen supera el capacidad máxima de 5 MB.');
+if(!currentId||!owned.some(o=>o.organization_id===currentId))return status('paletteMessage','No se pudo verificar el negocio que administras.');
+button.disabled=true;status('paletteMessage','Subiendo logo a tu espacio privado…');
+try{
+const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+const path=currentId+'/logo.'+ext;
+const {error}=await client.storage.from('doulos-assets').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+if(error)throw error;
+const {data}=client.storage.from('doulos-assets').getPublicUrl(path);
+if(!data?.publicUrl)throw Error('El archivo se subió, pero no pudimos generar su dirección pública.');
+$('logoUrl').value=data.publicUrl;
+const preview=$('logoPreview');preview.src=URL.createObjectURL(file);preview.hidden=false;$('logoPreviewHint').hidden=true;
+status('paletteMessage','¡Logo subido correctamente! Ahora puedes analizar sus colores y luego guardar la personalización.',true);
+}catch(e){status('paletteMessage','No se pudo subir el logo: '+(e.message||'Comprueba tu conexión y los permisos de almacenamiento.'))}
+finally{button.disabled=false}
 }
 async function analyzeLogo(){
 const url=val('logoUrl');const button=$('analyzeLogoButton');
@@ -201,6 +228,8 @@ try{const {error}=await client.auth.signInWithPassword({email:val('email'),passw
 });
 $('orgSelect').addEventListener('change',loadSettings);
 $('analyzeLogoButton').addEventListener('click',analyzeLogo);
+$('uploadLogoButton').addEventListener('click',uploadLogo);
+$('logoFile').addEventListener('change',()=>{const file=$('logoFile').files?.[0];if(!file)return;const preview=$('logoPreview');preview.src=URL.createObjectURL(file);preview.hidden=false;$('logoPreviewHint').hidden=true;status('paletteMessage','Imagen seleccionada. Haz clic en “Subir logo” para guardarla en tu negocio.')});
 $('logoUrl').addEventListener('input',()=>{const img=$('logoPreview');img.hidden=true;img.removeAttribute('src');$('logoPreviewHint').hidden=false;$('paletteList').replaceChildren();status('paletteMessage','')});
 $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();owned=[];currentId=null;form.classList.add('hidden');showLogged(false)});
 form.addEventListener('submit',async e=>{
