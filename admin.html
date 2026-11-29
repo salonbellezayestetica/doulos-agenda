@@ -34,8 +34,18 @@ button:disabled{opacity:.55;cursor:wait}
 <form id="loginForm">
 <label>Correo electrónico<input type="email" id="email" autocomplete="username" required></label>
 <label>Contraseña<input type="password" id="password" autocomplete="current-password" required></label>
-<button type="submit" id="loginButton">Iniciar sesión</button><p id="loginMessage" class="alert" role="status"></p>
+<button type="submit" id="loginButton">Iniciar sesión</button> <button class="secondary" type="button" id="forgotButton">Olvidé mi contraseña</button><p id="loginMessage" class="alert" role="status"></p>
 </form></section>
+<section class="panel hidden" id="recoverySection">
+<h1>Crea tu contraseña nueva</h1>
+<p>Establece una contraseña segura para tu cuenta de Doulos Agenda. No la compartas con nadie.</p>
+<form id="recoveryForm">
+<label>Contraseña nueva<input id="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>
+<label>Repetir contraseña<input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></label>
+<button id="recoverButton" type="submit">Guardar contraseña nueva</button>
+<p id="recoveryMessage" class="alert" role="status"></p>
+</form>
+</section>
 <section class="panel hidden" id="adminSection">
 <div class="actions" style="justify-content:space-between"><h1>Personaliza tu negocio</h1><button class="secondary" id="logoutButton" type="button">Cerrar sesión</button></div>
 <p>Estos cambios se guardan en el negocio que administras. Otros negocios no podrán modificarlos con tu sesión.</p>
@@ -66,9 +76,11 @@ const server='https://fwwhjghxuuguipcnpdlf.supabase.co';
 const publishable='sb_publishable_efRDEjJbksK7yXJM0WGMlA_ehsj24dC';
 const $=id=>document.getElementById(id);
 const form=$('settingsForm');
-let client, owned=[], currentId=null;
+let client, owned=[], currentId=null, inRecovery=false;
+function recoveryMode(){inRecovery=true;$('loginSection').classList.add('hidden');$('adminSection').classList.add('hidden');$('recoverySection').classList.remove('hidden')}
+function leaveRecovery(){$('recoverySection').classList.add('hidden');inRecovery=false}
 function status(id,message,ok){const el=$(id);el.textContent=message||'';el.classList.toggle('good',!!ok)}
-function showLogged(logged){$('loginSection').classList.toggle('hidden',logged);$('adminSection').classList.toggle('hidden',!logged)}
+function showLogged(logged){if(inRecovery)return;$('loginSection').classList.toggle('hidden',logged);$('adminSection').classList.toggle('hidden',!logged)}
 function val(id){return $(id).value.trim()}
 function fill(data){$('businessName').value=data.business_name||'';$('contactEmail').value=data.contact_email||'';$('contactPhone').value=data.contact_phone||'';$('timezone').value=data.timezone||'America/Bogota';$('primaryColor').value=/^#[0-9a-f]{6}$/i.test(data.primary_color||'')?data.primary_color:'#1B2456';$('secondaryColor').value=/^#[0-9a-f]{6}$/i.test(data.secondary_color||'')?data.secondary_color:'#58A5FF';$('logoUrl').value=data.logo_url||'';$('coverUrl').value=data.cover_image_url||''}
 async function loadSettings(){
@@ -96,6 +108,35 @@ await loadSettings();
 async function start(){
 if(!window.supabase?.createClient)return status('loginMessage','No se pudo cargar la conexión. Comprueba tu acceso a Internet.');
 client=window.supabase.createClient(server,publishable);
+client.auth.onAuthStateChange((event)=>{
+if(event==='PASSWORD_RECOVERY'){recoveryMode();status('recoveryMessage','Introduce tu contraseña nueva.')}
+});
+$('forgotButton').addEventListener('click',async()=>{
+const email=val('email');
+if(!email)return status('loginMessage','Primero escribe tu correo electrónico.');
+const btn=$('forgotButton');btn.disabled=true;status('loginMessage','Enviando correo de recuperación…');
+try{
+const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:'https://salonbellezayestetica.github.io/doulos-agenda/admin.html'});
+if(error)throw error;
+status('loginMessage','Si ese correo está registrado, recibirás instrucciones para restablecer tu contraseña. Revisa también spam.',true);
+}catch(e){status('loginMessage','No se pudo enviar la recuperación: '+e.message)}
+finally{btn.disabled=false}
+});
+$('recoveryForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const newPassword=$('newPassword').value;
+if(newPassword.length<12)return status('recoveryMessage','La contraseña debe tener al menos 12 caracteres.');
+if(newPassword!==$('confirmPassword').value)return status('recoveryMessage','Las contraseñas no coinciden.');
+const btn=$('recoverButton');btn.disabled=true;status('recoveryMessage','Guardando contraseña…');
+try{
+const {error}=await client.auth.updateUser({password:newPassword});
+if(error)throw error;
+$('newPassword').value='';$('confirmPassword').value='';
+status('recoveryMessage','Contraseña actualizada. Entrando a tu negocio…',true);
+leaveRecovery();await loadAdmin();
+}catch(e){status('recoveryMessage','No se pudo cambiar la contraseña: '+e.message)}
+finally{btn.disabled=false}
+});
 $('loginForm').addEventListener('submit',async e=>{
 e.preventDefault();const btn=$('loginButton');btn.disabled=true;status('loginMessage','Validando acceso…');
 try{const {error}=await client.auth.signInWithPassword({email:val('email'),password:$('password').value});if(error){status('loginMessage','No se pudo iniciar sesión. Comprueba el correo y la contraseña.');return}$('password').value='';status('loginMessage','');await loadAdmin()}catch(_){status('loginMessage','No se pudo conectar. Inténtalo nuevamente.')}finally{btn.disabled=false}
@@ -109,7 +150,10 @@ const btn=$('saveButton');btn.disabled=true;
 const fields={business_name:val('businessName'),contact_email:val('contactEmail')||null,contact_phone:val('contactPhone')||null,timezone:val('timezone')||'America/Bogota',primary_color:val('primaryColor'),secondary_color:val('secondaryColor'),logo_url:val('logoUrl')||null,cover_image_url:val('coverUrl')||null};
 try{const {data,error}=await client.from('business_settings').update(fields).eq('organization_id',currentId).select('id');if(error)throw error;if(!data?.length)throw Error('No se guardaron cambios. Verifica los permisos de tu cuenta.');status('saveMessage','Cambios guardados correctamente.',true)}catch(e){status('saveMessage',e.message||'No se pudieron guardar los cambios.')}finally{btn.disabled=false}
 });
-const {data:{session}}=await client.auth.getSession();if(session)await loadAdmin();
+const recovering=window.location.hash.includes('type=recovery')||window.location.search.includes('type=recovery');
+if(recovering)recoveryMode();
+const {data:{session}}=await client.auth.getSession();
+if(session&&!inRecovery)await loadAdmin();
 }
 start().catch(()=>status('loginMessage','Hubo un problema al iniciar la aplicación.'));
 })();
