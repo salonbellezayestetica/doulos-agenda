@@ -67,10 +67,10 @@ button:disabled{opacity:.55;cursor:wait}
 <label>Color principal<input id="primaryColor" type="color" value="#1B2456"></label>
 <label>Color secundario<input id="secondaryColor" type="color" value="#58A5FF"></label>
 </div>
-<label>URL del logo (PNG)<input id="logoUrl" type="url" maxlength="1500" placeholder="https://tu-dominio.com/logo.png"></label>
+<label>URL del logo<input id="logoUrl" type="url" maxlength="1500" placeholder="https://tu-dominio.com/logo.jpg"></label>
 <div class="logo-tools">
 <h2>Identidad visual del negocio</h2>
-<p class="small">Pega una dirección pública de una imagen PNG. Analizaremos sus colores para sugerir combinaciones que podrás elegir.</p>
+<p class="small">Pega la URL pública de la imagen de tu logo (PNG, JPG o WEBP). Analizaremos sus colores para sugerir combinaciones que podrás elegir.</p>
 <div class="logo-preview"><img id="logoPreview" alt="Vista previa del logo" hidden><span id="logoPreviewHint" class="small">La vista previa del logo aparecerá aquí.</span></div>
 <div class="actions"><button type="button" class="secondary" id="analyzeLogoButton">Analizar logo y generar paletas</button></div>
 <p id="paletteMessage" class="alert" role="status"></p>
@@ -123,7 +123,7 @@ async function analyzeLogo(){
 const url=val('logoUrl');const button=$('analyzeLogoButton');
 if(!url)return status('paletteMessage','Primero pega la URL pública del logo en formato PNG.');
 let parsed;try{parsed=new URL(url)}catch(_){return status('paletteMessage','La dirección del logo no es válida.')}
-if(!['https:','http:'].includes(parsed.protocol)||!parsed.pathname.toLowerCase().endsWith('.png'))return status('paletteMessage','Usa una URL pública que termine en .png.');
+if(!['https:','http:'].includes(parsed.protocol))return status('paletteMessage','Usa una URL pública válida de imagen (PNG, JPG o WEBP).');
 button.disabled=true;status('paletteMessage','Analizando los colores del logo…');
 const img=$('logoPreview');img.hidden=false;img.src=url;$('logoPreviewHint').hidden=true;
 try{
