@@ -146,6 +146,7 @@ function formatPrice(n){return new Intl.NumberFormat('es-CO',{style:'currency',c
 function prettyTime(m){let h=Math.floor(m/60),mins=m%60;return (h%12||12)+':'+String(mins).padStart(2,'0')+(h<12?' a. m.':' p. m.')}
 function timeToMinutes(t){const parts=String(t||'').split(':');return Number(parts[0])*60+Number(parts[1])}
 function dayOfWeek(str){return new Date(str+'T12:00:00Z').getUTCDay()}
+function clearDate(){selectedDate='';selectedTime='';loadToken++;$('nextTime').disabled=true}
 async function fetchSlots(date){
 if(!selectedService||!selectedProfessional||!api)return [];
 if(slotsByDate.has(date))return slotsByDate.get(date);
