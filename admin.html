@@ -7,7 +7,7 @@
 :root{--navy:#1B2456;--blue:#0075FF;--light:#58A5FF;--bg:#F6F6F6;--ink:#2E2B26}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:"Plus Jakarta Sans",Arial,sans-serif;color:var(--ink)}
 header{background:var(--navy);color:white;padding:22px max(20px,calc((100% - 1020px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px}
-header .brand-logo{object-fit:contain;max-width:118px;height:68px;flex-shrink:0}header .unused-mark{display:inline-flex;align-items:center;justify-content:center;min-width:120px;height:58px;color:#fff;font-family:"Bricolage Grotesque",Arial,sans-serif;font-size:43px;font-weight:800;letter-spacing:-.09em;line-height:1;text-shadow:0 0 18px #0875f5,0 0 34px #0875f577}header .brand-lockup{display:flex;align-items:center;gap:14px}header strong{font-size:20px}header small{display:block;color:#a7caff;letter-spacing:.12em;font-size:10px;margin-top:5px}
+header .brand-logo{width:160px;max-width:35vw;height:70px;object-fit:cover;object-position:center;flex-shrink:0;border-radius:8px}header .unused-mark{display:inline-flex;align-items:center;justify-content:center;min-width:120px;height:58px;color:#fff;font-family:"Bricolage Grotesque",Arial,sans-serif;font-size:43px;font-weight:800;letter-spacing:-.09em;line-height:1;text-shadow:0 0 18px #0875f5,0 0 34px #0875f577}header .brand-lockup{display:flex;align-items:center;gap:14px}header strong{font-size:20px}header small{display:block;color:#a7caff;letter-spacing:.12em;font-size:10px;margin-top:5px}
 header a{color:white;font-size:13px}
 main{max-width:960px;margin:42px auto;padding:0 20px}
 .panel{background:white;border:1px solid #e1e6f3;border-radius:20px;padding:30px;box-shadow:0 12px 32px #1b245610}
@@ -22,7 +22,9 @@ button:disabled{opacity:.55;cursor:wait}
 .logo-tools{margin-top:18px;padding:18px;border:1px solid #e1e6f3;border-radius:14px;background:#fbfcff}
 .logo-tools h2{font-size:18px;margin:0 0 8px}.logo-preview{display:flex;align-items:center;gap:14px;margin:12px 0}
 .logo-preview img{width:110px;height:85px;object-fit:contain;border:1px dashed #cdd5e7;border-radius:10px;background:#fff;padding:8px}
-.cover-preview{margin:12px 0}.cover-preview img{display:block;width:100%;max-height:230px;object-fit:cover;border:1px solid #cdd5e7;border-radius:12px;background:#fff}.cover-preview .small{display:block}
+.cover-preview{margin:12px 0}.cover-preview img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;border:1px solid #cdd5e7;border-radius:12px;background:#f7f9ff}.cover-preview .small{display:block;margin-bottom:8px}
+.cover-demo{padding:12px;border:1px solid #e1e6f3;border-radius:14px;background:#f3f6fd}.cover-demo-title{font-size:12px;font-weight:800;color:#1b2456;margin-bottom:9px}.cover-demo-frame{margin:0 auto;max-width:100%;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 4px 16px #1b245614}.cover-demo-frame.mobile{width:330px;max-width:100%}.cover-demo-frame.desktop{width:100%}.cover-demo-frame img{border:none;border-radius:0;max-height:none;object-fit:contain}.cover-demo-frame .cover-fallback{padding:30px 15px;text-align:center;color:#657494;font-size:13px}
+.cover-toggle{display:flex;gap:8px;margin:12px 0}.cover-toggle button{margin:0;padding:9px 14px}.cover-toggle button[aria-pressed="true"]{background:#1b2456;color:white}
 .file-picker{display:block;margin-top:12px;padding:14px;border:1px dashed #b9c9e5;border-radius:12px;background:#fff}
 .file-picker input{margin-top:9px;padding:9px}.file-help{font-size:12px;color:#62718e;margin:7px 0 0}
 .palette-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
@@ -84,7 +86,18 @@ button:disabled{opacity:.55;cursor:wait}
 <div id="paletteList" class="palette-list" aria-live="polite"></div>
 </div>
 <label>URL de la portada (opcional)<input id="coverUrl" type="url" maxlength="1500" placeholder="https://..."></label>
-<div class="cover-preview"><img id="coverPreview" alt="Vista previa de la portada" hidden><span id="coverPreviewHint" class="small">Aquí podrás ver la imagen que aparecerá en la portada de tu agenda.</span></div>
+<div class="cover-preview">
+<span class="small">Vista previa de la portada completa, sin recortes:</span>
+<div class="cover-toggle" role="group" aria-label="Tamaño de la vista previa">
+<button type="button" id="coverDesktopButton" class="secondary" aria-pressed="false">Computador</button>
+<button type="button" id="coverMobileButton" class="secondary" aria-pressed="true">Celular</button>
+</div>
+<div class="cover-demo"><div class="cover-demo-title" id="coverDemoLabel">Vista en celular</div>
+<div class="cover-demo-frame mobile" id="coverDemoFrame">
+<img id="coverPreview" alt="Vista previa de la portada completa" hidden>
+<div id="coverPreviewHint" class="cover-fallback">Aquí podrás ver la imagen que aparecerá en la portada de tu agenda.</div>
+</div></div>
+</div>
 <label class="file-picker">Selecciona la imagen de portada desde tu computador
 <input type="file" id="coverFile" accept="image/png,image/jpeg,image/webp">
 <p class="file-help">Formatos permitidos: PNG, JPG o WEBP. Tamaño máximo: 20 MB.</p>
@@ -259,6 +272,14 @@ $('orgSelect').addEventListener('change',loadSettings);
 $('analyzeLogoButton').addEventListener('click',analyzeLogo);
 $('uploadLogoButton').addEventListener('click',uploadLogo);
 $('uploadCoverButton').addEventListener('click',uploadCover);
+function showCoverDevice(device){
+const frame=$('coverDemoFrame');frame.classList.toggle('mobile',device==='mobile');frame.classList.toggle('desktop',device==='desktop');
+$('coverDemoLabel').textContent=device==='mobile'?'Vista en celular':'Vista en computador';
+$('coverMobileButton').setAttribute('aria-pressed',String(device==='mobile'));
+$('coverDesktopButton').setAttribute('aria-pressed',String(device==='desktop'));
+}
+$('coverMobileButton').addEventListener('click',()=>showCoverDevice('mobile'));
+$('coverDesktopButton').addEventListener('click',()=>showCoverDevice('desktop'));
 $('coverFile').addEventListener('change',()=>{const file=$('coverFile').files?.[0];if(!file)return;const preview=$('coverPreview');preview.src=URL.createObjectURL(file);preview.hidden=false;$('coverPreviewHint').hidden=true;status('coverMessage','Imagen seleccionada. Haz clic en “Subir imagen de portada” para guardarla en tu negocio.')});
 $('coverUrl').addEventListener('input',()=>{const url=val('coverUrl');const preview=$('coverPreview');preview.hidden=!url;if(url)preview.src=url;$('coverPreviewHint').hidden=!!url});
 $('logoFile').addEventListener('change',()=>{const file=$('logoFile').files?.[0];if(!file)return;const preview=$('logoPreview');preview.src=URL.createObjectURL(file);preview.hidden=false;$('logoPreviewHint').hidden=true;status('paletteMessage','Imagen seleccionada. Haz clic en “Subir logo” para guardarla en tu negocio.')});
