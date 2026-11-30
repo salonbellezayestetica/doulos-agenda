@@ -20,6 +20,13 @@ main{height:100dvh;min-height:580px;width:100%;position:relative;isolation:isola
 .visual::after{content:"";position:absolute;inset:auto 0 0;height:41%;background:linear-gradient(to bottom,transparent 0%,#fff7 27%,#faf5f2e8 70%,#faf5f2f2 100%);pointer-events:none}
 .visual img{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:center}
 .visual.empty{background:radial-gradient(circle at 65% 30%,#b8d1f8,#f8f1f0 72%)}
+/* Cuando la portada ya trae botones impresos, se vuelven clicables sin duplicar su diseño. */
+main.poster-mode .visual::after{display:none}
+main.poster-mode .brand,main.poster-mode .content{display:none}
+.poster-hotspot{position:absolute;z-index:5;background:transparent;border:0;border-radius:999px;cursor:pointer;padding:0;display:block;-webkit-tap-highlight-color:transparent}
+.poster-hotspot:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.poster-feedback{position:absolute;z-index:6;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 22px);width:max-content;padding:10px 15px;background:#fff;color:#1b2456;box-shadow:0 5px 30px #0003;border-radius:12px;font-size:13px;font-weight:600;text-align:center}
+
 .brand{position:absolute;top:clamp(12px,2vw,26px);right:clamp(12px,2vw,28px);z-index:2;display:flex;align-items:center;gap:10px;border-radius:14px;padding:7px 12px;background:#fffdfaeb;box-shadow:0 5px 22px #1b24561c;max-width:min(55vw,290px)}
 .business-logo{width:44px;height:44px;object-fit:contain;flex-shrink:0}
 .business-name{font-size:13px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
@@ -49,6 +56,9 @@ main{height:100dvh;min-height:530px}
 <div id="loading" class="status" role="status">Cargando la página del negocio…</div>
 <main id="page" hidden>
 <section class="visual" id="visual" aria-label="Imagen de portada del negocio"><img id="cover" alt="Portada del negocio" hidden></section>
+<button type="button" id="posterBooking" class="poster-hotspot" aria-label="Agendar ahora (próximamente)" hidden></button>
+<a id="posterAdmin" class="poster-hotspot" href="./admin.html" aria-label="Acceso del negocio" hidden></a>
+<div id="posterFeedback" class="poster-feedback" role="status" hidden>Las reservas aún no están habilitadas. El acceso del negocio sí funciona.</div>
 <div class="brand" id="brand"><img id="logo" class="business-logo" alt="Logo del negocio" hidden><span class="business-name" id="businessName"></span></div>
 <section class="content" aria-label="Acciones del negocio">
 <div class="actions">
@@ -87,6 +97,31 @@ showImage('cover',data.cover_image_url);
 try{const parsed=new URL(data.cover_image_url);if(parsed.protocol==='https:')document.getElementById('visual').style.setProperty('--cover-background','url('+JSON.stringify(parsed.href)+')');}catch(_){}
 }else document.getElementById('visual').classList.add('empty');
 showImage('logo',data.logo_url);
+if(slug==='doulos-demo' && data.cover_image_url){
+  const page=document.getElementById('page');
+  const cover=document.getElementById('cover');
+  const book=document.getElementById('posterBooking');
+  const admin=document.getElementById('posterAdmin');
+  const feedback=document.getElementById('posterFeedback');
+  page.classList.add('poster-mode');
+  function positionPosterButtons(){
+    if(!cover.naturalWidth||!cover.naturalHeight){book.hidden=true;admin.hidden=true;return}
+    const view=document.getElementById('visual').getBoundingClientRect();
+    const scale=Math.min(view.width/cover.naturalWidth,view.height/cover.naturalHeight);
+    const width=cover.naturalWidth*scale,height=cover.naturalHeight*scale;
+    const left=(view.width-width)/2,top=(view.height-height)/2;
+    const place=(el,x,y,w,h)=>{
+      el.style.left=(left+x*width)+'px';el.style.top=(top+y*height)+'px';
+      el.style.width=(w*width)+'px';el.style.height=(h*height)+'px';el.hidden=false;
+    };
+    place(book,.17,.665,.66,.072);
+    place(admin,.24,.76,.52,.058);
+  }
+  cover.addEventListener('load',positionPosterButtons);
+  window.addEventListener('resize',positionPosterButtons);
+  book.addEventListener('click',()=>{feedback.hidden=false;book.setAttribute('aria-describedby','posterFeedback')});
+  if(cover.complete)positionPosterButtons();
+}
 loading.hidden=true;document.getElementById('page').hidden=false;
 }catch(e){loading.textContent='No se pudo cargar la portada. Actualiza la página e inténtalo de nuevo.';console.error('Error loading business page:',e);}
 })();
