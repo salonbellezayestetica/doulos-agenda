@@ -62,7 +62,7 @@ main{height:100dvh;min-height:530px}
 <div class="brand" id="brand"><img id="logo" class="business-logo" alt="Logo del negocio" hidden><span class="business-name" id="businessName"></span></div>
 <section class="content" aria-label="Acciones del negocio">
 <div class="actions">
-<span class="button main" aria-disabled="true">Agendar ahora · Próximamente</span>
+<a class="button main" id="bookLink" href="./reservar.html">Agendar ahora</a>
 <a class="button light" href="./admin.html">Acceso del negocio</a>
 </div>
 <p class="notice">Las reservas todavía no están habilitadas. Estamos preparando la agenda.</p>
@@ -83,6 +83,7 @@ const {data,error}=await api.rpc('get_public_business_page',{p_slug:slug});
 if(error)throw error;
 if(!data){loading.textContent='No encontramos un negocio activo con ese enlace.';return;}
 document.getElementById('businessName').textContent=data.name||'Tu negocio';
+document.getElementById('bookLink').href='./reservar.html?negocio='+encodeURIComponent(slug);
 document.title=(data.name||'Tu negocio')+' | Doulos Agenda';
 if(/^#[0-9a-f]{6}$/i.test(data.primary_color||''))document.documentElement.style.setProperty('--primary',data.primary_color);
 if(/^#[0-9a-f]{6}$/i.test(data.secondary_color||''))document.documentElement.style.setProperty('--secondary',data.secondary_color);
@@ -119,7 +120,7 @@ if(slug==='doulos-demo' && data.cover_image_url){
   }
   cover.addEventListener('load',positionPosterButtons);
   window.addEventListener('resize',positionPosterButtons);
-  book.addEventListener('click',()=>{feedback.hidden=false;book.setAttribute('aria-describedby','posterFeedback')});
+  book.addEventListener('click',()=>{window.location.href='./reservar.html?negocio='+encodeURIComponent(slug)});
   if(cover.complete)positionPosterButtons();
 }
 loading.hidden=true;document.getElementById('page').hidden=false;
