@@ -183,7 +183,7 @@ const {error}=await client.storage.from('doulos-assets').upload(path,file,{upser
 if(error)throw new Error((error.message||'Error de almacenamiento')+' ('+(error.statusCode||error.status||'sin código')+'). Comprueba los permisos del bucket doulos-assets.');
 const {data}=client.storage.from('doulos-assets').getPublicUrl(path);
 if(!data?.publicUrl)throw Error('La imagen se subió, pero no pudimos generar su dirección pública.');
-$('coverUrl').value=data.publicUrl;
+$('coverUrl').value=data.publicUrl+'?v='+Date.now();
 const preview=$('coverPreview');preview.src=URL.createObjectURL(file);preview.hidden=false;$('coverPreviewHint').hidden=true;
 status('coverMessage','¡Imagen de portada subida correctamente! Recuerda guardar la personalización.',true);
 }catch(e){status('coverMessage','No se pudo subir la imagen: '+(e.message||'Comprueba tu conexión y los permisos de almacenamiento.'))}
