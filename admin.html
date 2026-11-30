@@ -47,6 +47,12 @@ button:disabled{opacity:.55;cursor:wait}
 .service-item small{display:block;color:#65718a;margin-top:5px}
 .service-item button{margin:0;font-size:12px;padding:9px 13px;white-space:nowrap}
 .service-item.inactive{opacity:.68}
+.professional-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #dce5f4;background:#fbfcff;border-radius:13px}
+.professional-card.inactive{opacity:.7}
+.professional-card strong{color:#1b2456}
+.professional-card small{display:block;margin-top:5px;color:#65718a}
+.professional-card button{margin:0}
+@media(max-width:650px){.professional-card{align-items:flex-start;flex-direction:column}}
 .service-photo{width:88px;height:88px;border-radius:11px;object-fit:cover;border:1px solid #dce5f4;flex:none}
 .service-image-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
 .service-image-controls input[type=file]{font-size:12px;width:min(100%,230px);padding:7px;margin:0}
@@ -144,6 +150,17 @@ button:disabled{opacity:.55;cursor:wait}
 <p id="serviceMessage" class="alert" role="status"></p>
 </form>
 <div id="serviceList" class="service-list" aria-live="polite"></div>
+</section>
+<section class="services-panel" id="professionalsPanel" hidden>
+<h2>Profesionales y responsables de las citas</h2>
+<p class="intro">Agrega a las personas que atenderán las reservas. Si trabajas sola, puedes registrarte a ti misma.</p>
+<form id="professionalForm">
+<label>Nombre de la persona o profesional<input id="professionalName" maxlength="120" placeholder="Ej. Asesora Doulos" required></label>
+<label>Especialidad o presentación (opcional)<input id="professionalDescription" maxlength="300" placeholder="Ej. Asesoría y consultoría empresarial"></label>
+<button id="createProfessionalButton" type="submit">Agregar profesional</button>
+<p id="professionalMessage" class="alert" role="status"></p>
+</form>
+<div id="professionalList" class="service-list" aria-live="polite"></div>
 </section>
 </section>
 </main>
@@ -308,15 +325,42 @@ controls.append(imageInput,uploadButton);info.appendChild(controls);
 item.append(info,button);list.appendChild(item);
 });
 }
+async function loadProfessionals(){
+const list=$('professionalList');list.replaceChildren();status('professionalMessage','');
+const orgId=currentId;
+if(!orgId||!owned.some(o=>o.organization_id===orgId))return status('professionalMessage','No se pudo verificar el negocio.');
+const {data,error}=await client.from('professionals').select('id,name,description,active').eq('organization_id',orgId).order('created_at',{ascending:true});
+if(orgId!==currentId)return;
+if(error)return status('professionalMessage','No se pudieron cargar los profesionales: '+error.message);
+if(!data?.length){const empty=document.createElement('p');empty.className='small';empty.textContent='Aún no hay profesionales registrados.';list.appendChild(empty);return}
+data.forEach(pro=>{
+const card=document.createElement('div');card.className='professional-card'+(pro.active?'':' inactive');
+const info=document.createElement('div');const name=document.createElement('strong');name.textContent=pro.name;
+info.appendChild(name);if(pro.description){const d=document.createElement('small');d.textContent=pro.description;info.appendChild(d)}
+const state=document.createElement('small');state.textContent=pro.active?'Disponible para configurar':'Inactivo';info.appendChild(state);
+const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=pro.active?'Desactivar':'Activar';
+button.addEventListener('click',async()=>{
+if(orgId!==currentId)return;
+button.disabled=true;
+try{
+const {data:rows,error}=await client.from('professionals').update({active:!pro.active}).eq('organization_id',orgId).eq('id',pro.id).select('id');
+if(error)throw error;if(!rows?.length)throw Error('No se guardó el cambio.');
+await loadProfessionals();status('professionalMessage','Profesional actualizado correctamente.',true)
+}catch(e){status('professionalMessage','No se pudo actualizar: '+(e.message||'Error desconocido'))}
+finally{button.disabled=false}
+});
+card.append(info,button);list.appendChild(card)
+});
+}
 async function loadSettings(){
-form.classList.add('hidden');$('servicesPanel').hidden=true;status('adminMessage','');status('saveMessage','');
+form.classList.add('hidden');$('servicesPanel').hidden=true;$('professionalsPanel').hidden=true;status('adminMessage','');status('saveMessage','');
 currentId=$('orgSelect').value;
 $('publicPageLink').href='./negocio.html?negocio='+encodeURIComponent((owned.find(o=>o.organization_id===currentId)?.organizations?.slug)||'');
 if(!owned.some(o=>o.organization_id===currentId))return status('adminMessage','No tienes permisos de administración sobre ese negocio.');
 const {data,error}=await client.from('business_settings').select('business_name,contact_email,contact_phone,timezone,primary_color,secondary_color,logo_url,cover_image_url').eq('organization_id',currentId).maybeSingle();
 if(error)return status('adminMessage','No se pudieron cargar los ajustes: '+error.message);
 if(!data)return status('adminMessage','Este negocio aún no tiene una configuración inicial. Contacta al soporte.');
-fill(data);form.classList.remove('hidden');$('servicesPanel').hidden=false;await loadServices();
+fill(data);form.classList.remove('hidden');$('servicesPanel').hidden=false;$('professionalsPanel').hidden=false;await Promise.all([loadServices(),loadProfessionals()]);
 }
 async function loadAdmin(){
 status('adminMessage','Cargando negocios…');
@@ -368,6 +412,22 @@ e.preventDefault();const btn=$('loginButton');btn.disabled=true;status('loginMes
 try{const {error}=await client.auth.signInWithPassword({email:val('email'),password:$('password').value});if(error){status('loginMessage','No se pudo iniciar sesión: '+error.message);return}$('password').value='';status('loginMessage','');await loadAdmin()}catch(e){status('loginMessage','No se pudo conectar: '+(e?.message||'Inténtalo nuevamente.'))}finally{btn.disabled=false}
 });
 $('orgSelect').addEventListener('change',loadSettings);
+$('professionalForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const orgId=currentId;
+if(!orgId||!owned.some(o=>o.organization_id===orgId))return status('professionalMessage','No tienes acceso para registrar profesionales aquí.');
+const name=val('professionalName'),description=val('professionalDescription');
+if(!name||name.length>120)return status('professionalMessage','Escribe un nombre válido.');
+const button=$('createProfessionalButton');button.disabled=true;status('professionalMessage','Guardando profesional…');
+try{
+const {data,error}=await client.from('professionals').insert({organization_id:orgId,name,description:description||null,active:true}).select('id');
+if(error)throw error;if(!data?.length)throw Error('No se pudo confirmar el registro.');
+$('professionalForm').reset();
+await loadProfessionals();status('professionalMessage','¡Profesional agregado correctamente!',true)
+}catch(e){status('professionalMessage','No se pudo agregar: '+(e.message||'Error desconocido'))}
+finally{button.disabled=false}
+});
+
 $('serviceImageFile').addEventListener('change',()=>{
 const file=$('serviceImageFile').files?.[0],preview=$('newServiceImagePreview');
 if(!file){preview.hidden=true;preview.removeAttribute('src');return}
