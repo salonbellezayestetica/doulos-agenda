@@ -1,149 +1,264 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1B2456"><title>Reservar cita | Doulos Agenda</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b2456">
+<meta name="description" content="Agenda tu cita en línea. Elige servicio, profesional, día y horario.">
+<title>Reserva tu cita | Doulos Agenda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#192554;--blue:#0869ed;--ink:#202b48;--muted:#65718a;--border:#e4e9f4;--bg:#f6f8fc}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit}
-button{cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #74aaff;outline-offset:3px}
-[hidden]{display:none!important}
-.topbar{background:white;border-bottom:1px solid var(--border)}
-.nav{max-width:1190px;margin:auto;padding:17px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--navy);font-weight:700}
-.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#162459,#126cf3);color:white;font-size:21px;font-weight:700;box-shadow:0 5px 14px #0b55d42b}
-.brand-copy strong{display:block;letter-spacing:-.03em;font-size:17px}
-.brand-copy small{display:block;font-size:10px;letter-spacing:.13em;color:#7785a0;margin-top:3px}
-.back{border:1px solid #dee5f2;border-radius:99px;padding:11px 16px;color:#263858;font-size:13px;font-weight:700;text-decoration:none;background:#fff}
-.back:hover{border-color:#a9c2ec;background:#f7faff}
-.hero{background:radial-gradient(circle at 77% 20%,#243d86 0,transparent 36%),linear-gradient(125deg,#16214c 0%,#1e326a 100%);color:white}
-.hero-inner{max-width:1190px;margin:auto;padding:51px 26px 105px}
-.eyebrow{font-size:11px;letter-spacing:.19em;font-weight:700;color:#9dc4ff;text-transform:uppercase;margin:0 0 15px}
-.hero h1{font-size:clamp(29px,4vw,48px);font-weight:700;line-height:1.17;letter-spacing:-.045em;max-width:850px;margin:0}
-.hero p{color:#d0daf2;max-width:620px;margin:17px 0 0;font-size:15px;line-height:1.7}
-main{max-width:1190px;padding:0 26px 60px;margin:-62px auto 0;position:relative}
-.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(295px,.76fr);align-items:start;gap:22px}
-.panel,.aside{background:white;border:1px solid var(--border);border-radius:22px;box-shadow:0 15px 35px #18274e0e}
-.panel{padding:clamp(22px,3vw,39px)}
-.aside{padding:25px;position:sticky;top:22px}
-.step{display:flex;gap:13px;align-items:center;margin:0 0 18px}
-.step-num{width:37px;height:37px;border-radius:12px;background:#eaf2ff;color:#1264d7;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
-.step h2{font-size:20px;letter-spacing:-.035em;color:var(--navy);margin:0}
-.step p{font-size:13px;color:var(--muted);margin:4px 0 0;line-height:1.5}
-.section{padding-bottom:29px;margin-bottom:29px;border-bottom:1px solid var(--border)}
-.section:last-of-type{margin-bottom:0;padding-bottom:0;border:0}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.card{position:relative;overflow:hidden;border:1.5px solid #e2e8f1;background:white;border-radius:17px;padding:0;text-align:left;color:var(--ink);display:flex;flex-direction:column;min-width:0;transition:transform .15s,border-color .15s,box-shadow .15s}
-.card:hover{transform:translateY(-2px);border-color:#94b8f4;box-shadow:0 9px 20px #172c5e15}
-.card.selected{border:2px solid var(--blue);box-shadow:0 0 0 3px #0872ee16}
-.card.selected:after{content:"✓";position:absolute;top:12px;right:12px;background:#0873f1;color:white;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:14px;font-weight:700}
-.card img,.card-placeholder{width:100%;height:145px;object-fit:cover;display:block}
-.card-placeholder{display:grid;place-items:center;background:linear-gradient(130deg,#ecf3ff,#d9e6ff);font-size:37px;color:#3967b0}
-.card-copy{padding:16px 18px 18px;display:block}
-.card strong{display:block;font-size:15px;line-height:1.42;min-height:42px;margin:0 0 11px}
-.card small{display:flex;gap:7px;align-items:center;color:#5c6e8c;font-size:12px;font-weight:600}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.field{display:block;font-size:12px;color:#5f6a80;font-weight:700;margin-bottom:7px}
-select,input[type=date]{width:100%;height:52px;padding:0 14px;border:1px solid #d5deed;border-radius:12px;background:white;color:var(--navy);font-size:14px}
-select:disabled,input:disabled{background:#f6f8fb;color:#91a0b4;cursor:not-allowed}
-.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
-.slot{padding:13px 6px;border-radius:11px;background:#f2f5fb;border:1px solid #e4e9f1;color:#455a7a;font-size:13px;font-weight:700}
-.slot[disabled]{cursor:not-allowed}.empty-slot{grid-column:1/-1;padding:18px;border-radius:12px;background:#f7f9fd;color:#6b7890;font-size:13px;line-height:1.55}
-.preview-title{font-size:17px;font-weight:700;letter-spacing:-.03em;color:var(--navy);margin:0 0 19px}
-.preview-row{display:flex;align-items:flex-start;gap:12px;margin:17px 0;font-size:13px}
-.preview-icon{width:32px;height:32px;background:#eef3fc;color:#295ec2;border-radius:10px;display:grid;place-items:center;flex:none;font-size:16px}
-.preview-row strong{display:block;font-size:12px;margin:0 0 4px;color:#66738c}
-.preview-row span{line-height:1.45;font-weight:700;overflow-wrap:anywhere}
-.price-line{border-top:1px solid var(--border);margin-top:17px;padding-top:19px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.price-line small{font-size:12px;color:#6a7690}.price-line strong{color:var(--navy);font-size:20px}
-.cta{display:block;width:100%;margin-top:19px;padding:16px 12px;border:0;border-radius:13px;background:#cfdbeb;color:#53647e;font-size:14px;font-weight:700;cursor:not-allowed}
-.notice{border:1px solid #dce8fc;background:#f2f7ff;border-radius:13px;padding:15px;color:#566c91;font-size:12px;line-height:1.65;margin:20px 0 0}
-#message{padding:14px 0;color:#526c92;font-size:14px}
-.foot{margin:23px auto 0;text-align:center;color:#8a96a9;font-size:11px}
-@media(max-width:920px){.workspace{grid-template-columns:1fr}.aside{position:static}.hero-inner{padding-bottom:100px}}
-@media(max-width:580px){.nav{padding:12px 16px}.brand-copy small{font-size:9px}.back{padding:10px 12px;font-size:11px}.hero-inner{padding:38px 20px 93px}.hero h1{font-size:30px}main{padding:0 12px 35px;margin-top:-52px}.panel,.aside{border-radius:18px}.panel{padding:19px}.cards{gap:11px}.card img,.card-placeholder{height:115px}.card-copy{padding:12px}.card strong{font-size:13px;min-height:56px}.card small{font-size:11px}.form-grid{grid-template-columns:1fr}.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.step h2{font-size:18px}}
-</style></head><body>
-<header class="topbar"><div class="nav"><a href="./" class="brand"><span class="mark">d</span><span class="brand-copy"><strong>Doulos Agenda</strong><small>RESERVAS EN LÍNEA</small></span></a><a class="back" id="back" href="./negocio.html">← Volver a la portada</a></div></header>
-<section class="hero"><div class="hero-inner"><p class="eyebrow">TU TIEMPO, BIEN ORGANIZADO</p><h1 id="title">Reserva tu próxima cita</h1><p>Selecciona el servicio que necesitas, quién te atenderá y el horario que mejor se adapte a ti.</p></div></section>
-<main><div class="workspace">
-<section class="panel">
-<p id="message" role="status">Cargando servicios y profesionales…</p>
+:root{--brand:#1b2456;--accent:#246bdb;--ink:#20263a;--muted:#727885;--paper:#fffdfa;--tint:#f5f1ed;--line:#e8e4e0;--halo:#eee9e6;--shadow:0 8px 27px #34314a0a}
+*{box-sizing:border-box}html{min-height:100%;scroll-behavior:smooth}body{margin:0;min-height:100vh;font-family:"DM Sans",Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 80% 6%,var(--halo),transparent 35%),linear-gradient(150deg,#fffefc,#f9f6f4)}
+[hidden]{display:none!important}button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.shell{max-width:690px;margin:0 auto;min-height:100vh;padding:20px 24px 42px}
+.masthead{height:104px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.circle-link{width:39px;height:39px;border:1px solid #eee8e4;background:#fffcfa;box-shadow:0 3px 17px #5a45521a;border-radius:50%;display:grid;place-items:center;color:var(--brand);text-decoration:none;flex:none;font-size:23px}
+.brand-lockup{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:74px;gap:4px;max-width:56%;text-align:center}
+.brand-lockup img{max-width:160px;max-height:66px;object-fit:contain;border-radius:8px}
+.brand-lockup strong{font-family:"Playfair Display",Georgia,serif;font-size:20px;color:var(--brand);overflow-wrap:anywhere}
+.brand-lockup small{font-size:9px;letter-spacing:.19em;color:var(--muted);text-transform:uppercase}
+.progress{display:flex;gap:8px;margin:19px 0 31px}
+.progress span{flex:1;height:3px;border-radius:99px;background:#ebe6e4;transition:background .2s}
+.progress span.done{background:var(--brand)}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.21em;color:var(--accent);text-transform:uppercase;margin:0 0 9px}
+h1,h2{font-family:"Playfair Display",Georgia,serif;color:var(--ink);font-weight:600;letter-spacing:-.025em}
+h1{font-size:clamp(31px,5vw,42px);line-height:1.18;margin:0 0 9px}
+.sub{font-size:14px;color:var(--muted);line-height:1.6;margin:0 0 29px}
+.section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 12px}
+.section-heading h2{font-size:24px;margin:0}
+.section-heading small{font-size:12px;color:var(--muted)}
+.services-list,.professional-list{display:grid;gap:10px}
+.service-card,.professional-card{display:flex;align-items:center;gap:12px;width:100%;min-height:82px;padding:9px 13px 9px 9px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);color:var(--ink);transition:border-color .15s,transform .15s}
+.service-card:hover,.professional-card:hover{transform:translateY(-1px);border-color:var(--accent)}
+.service-card.selected,.professional-card.selected{border:2px solid var(--brand);background:#fbfcff}
+.service-card img,.service-placeholder{width:67px;height:63px;border-radius:10px;object-fit:cover;flex:none}
+.service-placeholder{display:grid;place-items:center;color:var(--brand);font-size:25px;background:linear-gradient(125deg,#e9edf9,#f6ede8)}
+.service-copy,.pro-copy{flex:1;min-width:0}
+.service-copy strong,.pro-copy strong{display:block;font-size:14px;line-height:1.4;margin-bottom:5px}
+.service-copy small,.pro-copy small{display:block;font-size:12px;color:var(--muted);line-height:1.5}
+.service-copy .price{color:var(--brand);font-weight:700;margin-top:3px;font-size:14px}
+.selector{width:21px;height:21px;border:1.6px solid #c9c9cb;border-radius:50%;flex:none;display:grid;place-items:center}
+.selected .selector{border-color:var(--brand)}.selected .selector:after{content:"";display:block;background:var(--brand);width:10px;height:10px;border-radius:50%}
+.pro-avatar{width:53px;height:53px;border-radius:50%;background:linear-gradient(125deg,#e9edf9,#f4e9e5);display:grid;place-items:center;color:var(--brand);font-family:"Playfair Display",serif;font-size:22px;flex:none}
+.pro-arrow{font-size:24px;color:var(--brand);padding-right:5px}
+.primary{border:0;background:var(--brand);color:white;border-radius:100px;padding:16px 20px;font-size:14px;font-weight:700;width:100%;box-shadow:0 8px 20px #152b491c}
+.primary:disabled{background:#e8e2e2;color:#9b9296;cursor:not-allowed;box-shadow:none}
+.bottom{margin-top:25px}
+.info{border:1px solid #dedfe8;border-radius:13px;padding:12px 14px;background:#f8f9fc;color:#657085;font-size:12px;line-height:1.55;margin-top:20px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.calendar{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:19px;padding:18px 15px}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.calendar-head h2{font-size:20px;margin:0;text-align:center}
+.arrow{width:38px;height:36px;background:white;border:0;border-radius:12px;font-size:23px;color:var(--brand)}
+.arrow:disabled{opacity:.3;cursor:not-allowed}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.weekday{color:#858b96;font-size:11px;padding:3px 0 9px}
+.day{aspect-ratio:1/1;min-height:33px;border:0;border-radius:50%;background:var(--tint);color:#394356;font-size:12px;font-weight:600}
+.day:disabled{background:transparent;color:#c7c7cb;cursor:not-allowed}
+.day.selected{background:var(--brand);color:#fff}
+.day.blank{visibility:hidden}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.slot{border:1px solid #dddce1;border-radius:10px;background:#fff;color:var(--ink);padding:12px 4px;font-size:12px;font-weight:600}
+.slot.selected{background:var(--brand);color:#fff;border-color:var(--brand)}
+.slot-caption{font-size:12px;color:var(--muted);margin:10px 0 0}
+.summary{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.summary-service,.summary-row{padding:16px;display:flex;align-items:center;gap:12px}
+.summary-service{border-bottom:1px solid var(--line)}.summary-service img{width:56px;height:56px;object-fit:cover;border-radius:10px}
+.summary-service strong{font-size:14px;flex:1;line-height:1.35}.summary-service .money{font-size:14px;color:var(--brand);font-weight:700}
+.summary-row{border-bottom:1px solid var(--line);font-size:14px}.summary-row:last-child{border:0}
+.summary-symbol{width:23px;color:var(--accent);font-size:18px}.summary-row small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+label.field{display:block;margin:21px 0 7px;font-size:13px;font-weight:700}
+input[type=text],input[type=tel]{width:100%;height:49px;border:1px solid #d9dadd;border-radius:11px;background:#fff;padding:12px 14px;color:var(--ink)}
+.footer{text-align:center;font-size:10px;color:#9a9ba4;margin-top:31px}
+@media(max-width:480px){.shell{padding:10px 16px 34px}.masthead{height:96px}.progress{margin:11px 0 28px}.calendar{padding:14px 10px}.calendar-grid{gap:3px}.day{min-height:30px}.section-heading h2{font-size:22px}.summary-service{flex-wrap:wrap}.service-card{padding-right:11px}}
+</style></head>
+<body>
+<div class="shell">
+<nav class="masthead" aria-label="Navegación de reserva">
+<button class="circle-link" type="button" id="backStep" aria-label="Volver">‹</button>
+<div class="brand-lockup"><img id="businessLogo" alt="Logo del negocio" hidden><strong id="brandName">Doulos Agenda</strong><small>RESERVAS EN LÍNEA</small></div>
+<a class="circle-link" id="home" href="./negocio.html" aria-label="Volver a la portada">⌂</a>
+</nav>
+<div class="progress" aria-label="Progreso de reserva"><span class="done"></span><span></span><span></span><span></span></div>
+<p id="message" role="status" class="muted">Cargando servicios y horarios…</p>
 <div id="app" hidden>
-<section class="section"><div class="step"><span class="step-num">01</span><div><h2>Elige tu servicio</h2><p>Explora las opciones disponibles para ti.</p></div></div><div id="services" class="cards"></div></section>
-<section class="section"><div class="step"><span class="step-num">02</span><div><h2>Profesional y fecha</h2><p>Elige quién te atenderá y cuándo deseas venir.</p></div></div>
-<div class="form-grid"><div><label class="field" for="professional">Profesional</label><select id="professional" disabled><option value="">Selecciona primero un servicio</option></select></div><div><label class="field" for="date">Fecha de atención</label><input id="date" type="date" disabled></div></div></section>
-<section class="section"><div class="step"><span class="step-num">03</span><div><h2>Selecciona tu horario</h2><p>Consulta las horas configuradas para este servicio.</p></div></div><div id="slots" class="slots" aria-live="polite"><p class="empty-slot">Elige un servicio, profesional y fecha para continuar.</p></div></section>
-</div>
+<section id="step1">
+<p class="eyebrow">TU CITA · PASO 1 DE 4</p><h1>¿Qué servicio necesitas?</h1><p class="sub">Elige el servicio que deseas reservar.</p>
+<div class="section-heading"><h2>Servicios</h2><small>Elige uno</small></div>
+<div class="services-list" id="serviceList"></div>
+<button class="primary bottom" id="nextService" type="button" disabled>Continuar →</button>
 </section>
-<aside class="aside"><h2 class="preview-title">Resumen de tu cita</h2>
-<div class="preview-row"><span class="preview-icon">✦</span><div><strong>SERVICIO</strong><span id="summaryService">Aún sin seleccionar</span></div></div>
-<div class="preview-row"><span class="preview-icon">♙</span><div><strong>PROFESIONAL</strong><span id="summaryProfessional">Aún sin seleccionar</span></div></div>
-<div class="preview-row"><span class="preview-icon">▦</span><div><strong>FECHA</strong><span id="summaryDate">Aún sin seleccionar</span></div></div>
-<div class="price-line"><small>Valor del servicio</small><strong id="summaryPrice">—</strong></div>
-<button class="cta" disabled type="button">Confirmar reserva · Próximamente</button>
-<p class="notice">Esta es una vista previa de horarios. La confirmación de citas todavía no está habilitada y estas horas no representan disponibilidad garantizada.</p>
-</aside>
-</div><p class="foot">Impulsado por Doulos Agenda · Una experiencia de reserva más sencilla</p></main>
+<section id="step2" hidden>
+<p class="eyebrow">TU CITA · PASO 2 DE 4</p><h1>Elige tu profesional</h1><p class="sub">Selecciona quién te atenderá en tu cita.</p>
+<div class="professional-list" id="professionalList"></div>
+<button class="primary bottom" id="nextProfessional" type="button" disabled>Ver fechas y horarios →</button>
+</section>
+<section id="step3" hidden>
+<p class="eyebrow">AGENDA · PASO 3 DE 4</p><h1>Elige fecha y hora</h1><p class="sub">Consulta los horarios de atención configurados para este profesional.</p>
+<div class="calendar"><div class="calendar-head"><button class="arrow" id="prevMonth" type="button" aria-label="Mes anterior">‹</button><h2 id="monthTitle"></h2><button class="arrow" id="nextMonth" type="button" aria-label="Mes siguiente">›</button></div><div class="calendar-grid" id="calendarGrid"></div></div>
+<div class="section-heading"><h2>Selecciona la hora</h2></div>
+<div id="timeSlots" class="slots" aria-live="polite"></div>
+<p id="timeNote" class="slot-caption">Selecciona primero una fecha.</p>
+<button class="primary bottom" id="nextTime" type="button" disabled>Continuar →</button>
+<p class="info">Horarios orientativos según la configuración del negocio. La disponibilidad real y el bloqueo de citas aún están en desarrollo.</p>
+</section>
+<section id="step4" hidden>
+<p class="eyebrow">ÚLTIMO PASO · 4 DE 4</p><h1>Confirma tu cita</h1><p class="sub">Revisa la información elegida antes de agendar.</p>
+<div class="summary" id="summary">
+<div class="summary-service"><img id="summaryImage" alt="" hidden><strong id="summaryService"></strong><span class="money" id="summaryPrice"></span></div>
+<div class="summary-row"><span class="summary-symbol">✦</span><div><small>Profesional</small><strong id="summaryProfessional"></strong></div></div>
+<div class="summary-row"><span class="summary-symbol">▦</span><div><small>Fecha</small><strong id="summaryDate"></strong></div></div>
+<div class="summary-row"><span class="summary-symbol">◷</span><div><small>Hora</small><strong id="summaryTime"></strong></div></div>
+</div>
+<label class="field" for="customerName">Nombre completo</label><input id="customerName" type="text" autocomplete="name" maxlength="120" placeholder="Tu nombre y apellido">
+<label class="field" for="customerPhone">WhatsApp</label><input id="customerPhone" type="tel" autocomplete="tel" maxlength="30" placeholder="Número de contacto">
+<button class="primary bottom" type="button" id="confirm" disabled>Agendar cita · Próximamente</button>
+<p class="info">La confirmación de citas todavía no está habilitada. Esta pantalla permite revisar el diseño y los datos de la reserva sin enviar información personal.</p>
+</section>
+</div>
+<p class="footer">Impulsado por Doulos Agenda</p>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
 <script>
 (async function(){
 'use strict';
-const $=id=>document.getElementById(id), slug=new URLSearchParams(location.search).get('negocio')||'';
+const $=id=>document.getElementById(id);
+const slug=new URLSearchParams(location.search).get('negocio')||'';
+$('home').href='./negocio.html?negocio='+encodeURIComponent(slug);
+const todayDate=()=>{
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const values={};parts.forEach(p=>{values[p.type]=p.value});
+ return values.year+'-'+values.month+'-'+values.day;
+};
+let timezone='America/Bogota',step=1,selectedService=null,selectedProfessional=null,selectedDate='',selectedTime='',viewMonth=null,catalog=null;
+const showStep=n=>{
+step=n;for(let i=1;i<=4;i++)$('step'+i).hidden=i!==n;
+document.querySelectorAll('.progress span').forEach((el,i)=>el.classList.toggle('done',i<n));
+window.scrollTo({top:0,behavior:'instant'});
+};
+$('backStep').addEventListener('click',()=>{if(step>1)showStep(step-1);else location.href=$('home').href});
+function formatPrice(n){return new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0)}
+function prettyTime(m){let h=Math.floor(m/60),mins=m%60;return (h%12||12)+':'+String(mins).padStart(2,'0')+(h<12?' a. m.':' p. m.')}
+function timeToMinutes(t){const parts=String(t||'').split(':');return Number(parts[0])*60+Number(parts[1])}
+function dayOfWeek(str){return new Date(str+'T12:00:00Z').getUTCDay()}
+function effectiveWindow(date){
+if(!selectedProfessional||!selectedService)return null;
+const weekday=dayOfWeek(date);
+const bh=(catalog.business_hours||[]).find(x=>x.weekday===weekday);
+const ph=(catalog.professional_hours||[]).find(x=>x.professional_id===selectedProfessional.id&&x.weekday===weekday);
+if(!bh||bh.is_closed||!ph||ph.is_closed)return null;
+const start=Math.max(timeToMinutes(bh.opens_at),timeToMinutes(ph.opens_at));
+const end=Math.min(timeToMinutes(bh.closes_at),timeToMinutes(ph.closes_at));
+return Number.isFinite(start)&&Number.isFinite(end)&&start<end&&end-start>=selectedService.duration_minutes?[start,end]:null;
+}
+function slotsFor(date){
+const range=effectiveWindow(date);if(!range)return [];
+const slots=[];for(let m=Math.ceil(range[0]/30)*30;m+selectedService.duration_minutes<=range[1];m+=30)slots.push(m);
+return slots;
+}
+function clearDate(){selectedDate='';selectedTime='';$('nextTime').disabled=true}
+function renderSlots(){
+const area=$('timeSlots');area.replaceChildren();$('nextTime').disabled=!selectedTime;
+if(!selectedDate){$('timeNote').textContent='Selecciona primero una fecha.';return}
+const times=slotsFor(selectedDate);
+if(!times.length){$('timeNote').textContent='No hay horario configurado para esta fecha. Prueba con otro día.';return}
+$('timeNote').textContent='Estos bloques son orientativos; aún no se comprueban reservas ocupadas.';
+times.forEach(m=>{
+const btn=document.createElement('button');btn.type='button';btn.className='slot';btn.textContent=prettyTime(m);btn.classList.toggle('selected',selectedTime===String(m));
+btn.setAttribute('aria-pressed',String(selectedTime===String(m)));
+btn.addEventListener('click',()=>{selectedTime=String(m);$('nextTime').disabled=false;renderSlots()});
+area.appendChild(btn);
+});
+}
+function renderCalendar(){
+const grid=$('calendarGrid');grid.replaceChildren();
+const year=viewMonth.getUTCFullYear(),month=viewMonth.getUTCMonth();
+$('monthTitle').textContent=new Intl.DateTimeFormat('es-CO',{month:'long',year:'numeric',timeZone:'UTC'}).format(viewMonth);
+const today=todayDate();const last=new Date(today+'T12:00:00Z');last.setUTCDate(last.getUTCDate()+60);
+const monthStart=new Date(Date.UTC(year,month,1));
+$('prevMonth').disabled=year===Number(today.slice(0,4))&&month===Number(today.slice(5,7))-1;
+$('nextMonth').disabled=monthStart>=new Date(Date.UTC(last.getUTCFullYear(),last.getUTCMonth(),1));
+['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].forEach(label=>{const el=document.createElement('div');el.className='weekday';el.textContent=label;grid.appendChild(el)});
+const offset=(monthStart.getUTCDay()+6)%7;
+for(let i=0;i<offset;i++){const blank=document.createElement('span');blank.className='day blank';grid.appendChild(blank)}
+const days=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+for(let d=1;d<=days;d++){
+const date=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const b=document.createElement('button');b.className='day';b.type='button';b.textContent=d;
+b.disabled=date<today||date>last.toISOString().slice(0,10)||slotsFor(date).length===0;
+b.classList.toggle('selected',date===selectedDate);b.setAttribute('aria-label',date);
+if(!b.disabled)b.addEventListener('click',()=>{selectedDate=date;selectedTime='';renderCalendar();renderSlots()});
+grid.appendChild(b);
+}
+}
+$('prevMonth').addEventListener('click',()=>{viewMonth.setUTCMonth(viewMonth.getUTCMonth()-1);renderCalendar()});
+$('nextMonth').addEventListener('click',()=>{viewMonth.setUTCMonth(viewMonth.getUTCMonth()+1);renderCalendar()});
+$('nextService').addEventListener('click',()=>{if(selectedService)showStep(2)});
+$('nextProfessional').addEventListener('click',()=>{if(!selectedProfessional)return;viewMonth=new Date(todayDate()+'T12:00:00Z');viewMonth.setUTCDate(1);renderCalendar();renderSlots();showStep(3)});
+$('nextTime').addEventListener('click',()=>{
+if(!selectedService||!selectedProfessional||!selectedDate||!selectedTime)return;
+$('summaryService').textContent=selectedService.name;
+$('summaryPrice').textContent=formatPrice(selectedService.price);
+$('summaryProfessional').textContent=selectedProfessional.name;
+$('summaryDate').textContent=new Intl.DateTimeFormat('es-CO',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(selectedDate+'T12:00:00Z'));
+$('summaryTime').textContent=prettyTime(Number(selectedTime));
+const img=$('summaryImage');img.hidden=true;
+if(typeof selectedService.image_url==='string'&&selectedService.image_url.startsWith('https://')){img.src=selectedService.image_url;img.hidden=false;img.onerror=()=>{img.hidden=true}}
+showStep(4);
+});
 if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){$('message').textContent='Enlace de negocio incorrecto.';return}
-$('back').href='./negocio.html?negocio='+encodeURIComponent(slug);
 if(!window.supabase?.createClient){$('message').textContent='No se pudo cargar la conexión.';return}
 try{
 const api=window.supabase.createClient('https://fwwhjghxuuguipcnpdlf.supabase.co','sb_publishable_efRDEjJbksK7yXJM0WGMlA_ehsj24dC',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const {data,error}=await api.rpc('get_public_booking_catalog',{p_slug:slug});
-if(error)throw error;if(!data){$('message').textContent='Negocio no encontrado.';return}
-$('title').textContent='Agenda una cita en '+(data.business_name||'tu negocio');
-document.title='Reservar | '+(data.business_name||'Doulos Agenda');
-const services=data.services||[],pros=data.professionals||[],assignments=data.assignments||[];
-let selected=null;
-const price=x=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(x);
-const today=new Intl.DateTimeFormat('en-CA',{timeZone:data.timezone||'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-$('date').min=today;
-const horizon=new Date(today+'T12:00:00Z');horizon.setUTCDate(horizon.getUTCDate()+60);$('date').max=horizon.toISOString().slice(0,10);
-$('services').replaceChildren();
-if(!services.length){$('message').textContent='Este negocio todavía no tiene servicios activos.';return}
+const [booking,identity]=await Promise.all([
+api.rpc('get_public_booking_catalog',{p_slug:slug}),
+api.rpc('get_public_business_page',{p_slug:slug})
+]);
+if(booking.error)throw booking.error;if(identity.error)throw identity.error;
+if(!booking.data){$('message').textContent='No encontramos este negocio.';return}
+catalog=booking.data;timezone=catalog.timezone||'America/Bogota';
+const branding=identity.data||{};
+const name=branding.name||catalog.business_name||'Tu negocio';
+$('brandName').textContent=name;document.title='Reservar cita | '+name;
+if(typeof branding.logo_url==='string'&&branding.logo_url.startsWith('https://')){
+ const logo=$('businessLogo');logo.src=branding.logo_url;logo.hidden=false;logo.onload=()=>{$('brandName').hidden=true};logo.onerror=()=>{logo.hidden=true;$('brandName').hidden=false}
+}
+if(/^#[0-9a-fA-F]{6}$/.test(branding.primary_color||''))document.documentElement.style.setProperty('--brand',branding.primary_color);
+if(/^#[0-9a-fA-F]{6}$/.test(branding.secondary_color||''))document.documentElement.style.setProperty('--accent',branding.secondary_color);
+const services=Array.isArray(catalog.services)?catalog.services:[];
+if(!services.length){$('message').textContent='Este negocio todavía no ha activado servicios para reservar.';return}
 services.forEach(s=>{
-const button=document.createElement('button');button.type='button';button.className='card';
-if(s.image_url&&/^https:\/\//.test(s.image_url)){const img=document.createElement('img');img.src=s.image_url;img.alt='';img.loading='lazy';button.appendChild(img)}
-if(!s.image_url){const placeholder=document.createElement('span');placeholder.className='card-placeholder';placeholder.textContent='✦';button.appendChild(placeholder)}
-const box=document.createElement('span');box.className='card-copy';const strong=document.createElement('strong');strong.textContent=s.name;
-const meta=document.createElement('small');meta.textContent='◷ '+s.duration_minutes+' min  ·  '+price(s.price);
-box.append(strong,meta);button.appendChild(box);
-button.addEventListener('click',()=>{
-selected=s;$('summaryService').textContent=s.name;$('summaryPrice').textContent=price(s.price);$('summaryProfessional').textContent='Aún sin seleccionar';$('summaryDate').textContent='Aún sin seleccionar';$('services').querySelectorAll('button').forEach(b=>b.classList.remove('selected'));button.classList.add('selected');
-const options=pros.filter(p=>assignments.some(a=>a.professional_id===p.id&&a.service_id===s.id));
-$('professional').replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent=options.length?'Selecciona un profesional':'No hay profesionales asignados a este servicio';$('professional').appendChild(empty);
-options.forEach(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.name;$('professional').appendChild(option)});
-$('professional').disabled=!options.length;$('date').disabled=true;$('date').value='';$('slots').innerHTML='<p class="empty-slot">Selecciona un profesional para continuar.</p>';
-});$('services').appendChild(button)
+ const button=document.createElement('button');button.type='button';button.className='service-card';
+ if(typeof s.image_url==='string'&&s.image_url.startsWith('https://')){const img=document.createElement('img');img.src=s.image_url;img.alt='';img.loading='lazy';button.appendChild(img)}
+ else{const pic=document.createElement('span');pic.className='service-placeholder';pic.textContent='✦';button.appendChild(pic)}
+ const copy=document.createElement('span');copy.className='service-copy';
+ const title=document.createElement('strong');title.textContent=s.name;const duration=document.createElement('small');duration.textContent=s.duration_minutes+' minutos';
+ const price=document.createElement('span');price.className='price';price.textContent=formatPrice(s.price);
+ copy.append(title,duration,price);
+ const radio=document.createElement('span');radio.className='selector';radio.setAttribute('aria-hidden','true');button.append(copy,radio);
+ button.addEventListener('click',()=>{
+ selectedService=s;selectedProfessional=null;clearDate();$('nextService').disabled=false;
+ document.querySelectorAll('.service-card').forEach(c=>{c.classList.toggle('selected',c===button);c.setAttribute('aria-pressed',String(c===button))});
+ const list=$('professionalList');list.replaceChildren();
+ const eligible=(catalog.professionals||[]).filter(p=>(catalog.assignments||[]).some(a=>a.service_id===s.id&&a.professional_id===p.id));
+ $('nextProfessional').disabled=true;
+ if(!eligible.length){const message=document.createElement('p');message.className='info';message.textContent='Por ahora no hay profesionales asignados a este servicio. El negocio debe configurarlos desde su panel.';list.appendChild(message)}
+ eligible.forEach(p=>{
+ const row=document.createElement('button');row.type='button';row.className='professional-card';
+ const avatar=document.createElement('span');avatar.className='pro-avatar';avatar.textContent=(p.name||'P').slice(0,1).toLocaleUpperCase('es');
+ const details=document.createElement('span');details.className='pro-copy';const bold=document.createElement('strong');bold.textContent=p.name;
+ const desc=document.createElement('small');desc.textContent=p.description||'Consulta sus días y horarios de atención';details.append(bold,desc);
+ const arrow=document.createElement('span');arrow.className='pro-arrow';arrow.textContent='→';row.append(avatar,details,arrow);
+ row.addEventListener('click',()=>{
+ selectedProfessional=p;clearDate();$('nextProfessional').disabled=false;
+ list.querySelectorAll('.professional-card').forEach(b=>{b.classList.toggle('selected',b===row);b.setAttribute('aria-pressed',String(b===row))});
+ });
+ list.appendChild(row)
+ });
+ });
+ $('serviceList').appendChild(button);
 });
 $('message').hidden=true;$('app').hidden=false;
-$('professional').addEventListener('change',()=>{$('date').disabled=!$('professional').value;$('date').value='';$('summaryProfessional').textContent=$('professional').selectedOptions[0]?.textContent||'Aún sin seleccionar';if(!$('professional').value)$('summaryProfessional').textContent='Aún sin seleccionar';$('summaryDate').textContent='Aún sin seleccionar';$('slots').innerHTML='<p class="empty-slot">Selecciona una fecha para ver los horarios.</p>'});
-$('date').addEventListener('change',()=>{
-$('slots').replaceChildren();
-if(!selected||!$('professional').value||!$('date').value)return;
-const date=$('date').value;$('summaryDate').textContent=date;if(date<today||date>$('date').max){$('slots').textContent='Selecciona una fecha válida.';return}
-const day=new Date(date+'T12:00:00Z').getUTCDay(), proId=$('professional').value;
-const bh=(data.business_hours||[]).find(h=>h.weekday===day);
-const ph=(data.professional_hours||[]).find(h=>h.weekday===day&&h.professional_id===proId);
-if(!bh||bh.is_closed||!ph||ph.is_closed){$('slots').textContent='No hay atención configurada para esta fecha.';return}
-const mins=t=>{const parts=(t||'').split(':');return Number(parts[0])*60+Number(parts[1])};
-const start=Math.max(mins(bh.opens_at),mins(ph.opens_at)),end=Math.min(mins(bh.closes_at),mins(ph.closes_at));
-if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){$('slots').textContent='No hay coincidencia entre el horario general y el de este profesional.';return}
-let count=0;for(let m=Math.ceil(start/30)*30;m+selected.duration_minutes<=end;m+=30){
-const button=document.createElement('button');button.className='slot';button.disabled=true;
-button.textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');button.title='Horario de referencia. Las reservas aún no están habilitadas.';
-$('slots').appendChild(button);count++;
-}
-if(!count)$('slots').textContent='No hay bloques de tiempo que alcancen para este servicio.';
-});
-}catch(e){$('message').textContent='No pudimos cargar la información de reservas. Actualiza la página.';console.error(e)}
+}catch(err){$('message').textContent='No se pudo cargar la agenda. Actualiza la página e inténtalo de nuevo.';console.error(err)}
 })();
 </script></body></html>
