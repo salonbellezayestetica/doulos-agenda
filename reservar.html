@@ -223,6 +223,9 @@ window.scrollTo({top:0,behavior:'instant'});
 }catch(e){
 msg.textContent=e.message||'No se pudo confirmar la cita. Vuelve a intentarlo.';
 slotsByDate.delete(selectedDate);selectedTime='';$('nextTime').disabled=true;
+if(/horario|disponib|reservar ese/i.test(e.message||'')){
+  showStep(3);renderSlots();$('timeNote').textContent='La hora seleccionada ya no está libre. Elige otra para confirmar tu cita.';
+}
 console.error('Error de reserva:',e);
 }finally{if(!finished)btn.disabled=false}
 });
