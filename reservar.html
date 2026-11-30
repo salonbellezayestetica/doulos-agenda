@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B2456"><title>Reservar cita | Doulos Agenda</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1b2456;--blue:#0075ff;--muted:#64718a}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fd;color:#273353;font-family:"DM Sans",Arial,sans-serif}
+header{background:var(--navy);color:white;padding:19px max(20px,calc((100% - 900px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:17px}header a{color:white;text-decoration:none;font-weight:600;font-size:13px}
+main{max-width:820px;margin:34px auto;padding:0 16px 50px}
+.panel{background:white;border:1px solid #e1e6f4;border-radius:22px;padding:clamp(20px,4vw,35px);box-shadow:0 12px 36px #1b24560d}
+h1{color:var(--navy);font-size:clamp(24px,4vw,34px);margin:0 0 10px}
+h2{color:var(--navy);font-size:19px;margin:28px 0 12px}
+p{color:var(--muted);line-height:1.5}.label{font-size:13px;font-weight:700;color:var(--navy);display:block;margin:20px 0 7px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{border:2px solid #e2e8f6;background:#fff;border-radius:14px;padding:13px;text-align:left;color:#273353;font:inherit;cursor:pointer;display:flex;gap:10px;align-items:center}
+.card.selected{border-color:var(--blue);background:#f0f6ff}
+.card img{width:68px;height:68px;object-fit:cover;border-radius:10px}
+.card strong{font-size:13px;display:block;margin-bottom:6px}
+.card small{font-size:12px;color:#64718a}
+select,input{width:100%;padding:12px;border:1px solid #cbd6eb;border-radius:10px;font:inherit;color:var(--navy);background:white}
+.slots{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}
+.slot{border:1px solid #cbd6eb;background:white;border-radius:10px;padding:10px 16px;color:#273353;font:inherit}
+.slot[disabled]{color:#a1a9bc;background:#f1f3f7}
+.notice{background:#f4f7ff;border:1px solid #d9e5fc;border-radius:13px;padding:13px;font-size:13px;margin-top:24px}
+#message{font-size:14px;color:#374b77} [hidden]{display:none!important}
+</style></head><body>
+<header><strong>Doulos Agenda</strong><a id="back" href="./negocio.html">Volver a la portada</a></header>
+<main><section class="panel">
+<h1 id="title">Reserva tu cita</h1>
+<p>Elige qué servicio necesitas y quién te atenderá.</p>
+<p id="message" role="status">Cargando servicios y profesionales…</p>
+<div id="app" hidden>
+<h2>1. Elige un servicio</h2><div id="services" class="cards"></div>
+<label class="label" for="professional">2. Elige un profesional</label><select id="professional" disabled><option value="">Selecciona primero un servicio</option></select>
+<label class="label" for="date">3. Selecciona una fecha</label><input id="date" type="date" disabled>
+<h2>4. Horas de atención disponibles</h2><div id="slots" class="slots" aria-live="polite"><p>Elige un servicio, profesional y fecha.</p></div>
+<p class="notice">Estamos habilitando la confirmación de reservas. Por ahora puedes consultar la información y los horarios configurados, pero todavía no reservar una cita desde aquí.</p>
+</div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<script>
+(async function(){
+'use strict';
+const $=id=>document.getElementById(id), slug=new URLSearchParams(location.search).get('negocio')||'';
+if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){$('message').textContent='Enlace de negocio incorrecto.';return}
+$('back').href='./negocio.html?negocio='+encodeURIComponent(slug);
+if(!window.supabase?.createClient){$('message').textContent='No se pudo cargar la conexión.';return}
+try{
+const api=window.supabase.createClient('https://fwwhjghxuuguipcnpdlf.supabase.co','sb_publishable_efRDEjJbksK7yXJM0WGMlA_ehsj24dC',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const {data,error}=await api.rpc('get_public_booking_catalog',{p_slug:slug});
+if(error)throw error;if(!data){$('message').textContent='Negocio no encontrado.';return}
+$('title').textContent='Agenda una cita en '+(data.business_name||'tu negocio');
+document.title='Reservar | '+(data.business_name||'Doulos Agenda');
+const services=data.services||[],pros=data.professionals||[],assignments=data.assignments||[];
+let selected=null;
+const price=x=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(x);
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:data.timezone||'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+$('date').min=today;
+const horizon=new Date(today+'T12:00:00Z');horizon.setUTCDate(horizon.getUTCDate()+60);$('date').max=horizon.toISOString().slice(0,10);
+$('services').replaceChildren();
+if(!services.length){$('message').textContent='Este negocio todavía no tiene servicios activos.';return}
+services.forEach(s=>{
+const button=document.createElement('button');button.type='button';button.className='card';
+if(s.image_url&&/^https:\/\//.test(s.image_url)){const img=document.createElement('img');img.src=s.image_url;img.alt='';img.loading='lazy';button.appendChild(img)}
+const box=document.createElement('span');const strong=document.createElement('strong');strong.textContent=s.name;
+const meta=document.createElement('small');meta.textContent=s.duration_minutes+' min · '+price(s.price);
+box.append(strong,meta);button.appendChild(box);
+button.addEventListener('click',()=>{
+selected=s;$('services').querySelectorAll('button').forEach(b=>b.classList.remove('selected'));button.classList.add('selected');
+const options=pros.filter(p=>assignments.some(a=>a.professional_id===p.id&&a.service_id===s.id));
+$('professional').replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent=options.length?'Selecciona un profesional':'No hay profesionales asignados a este servicio';$('professional').appendChild(empty);
+options.forEach(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.name;$('professional').appendChild(option)});
+$('professional').disabled=!options.length;$('date').disabled=true;$('date').value='';$('slots').textContent='Selecciona un profesional para continuar.';
+});$('services').appendChild(button)
+});
+$('message').hidden=true;$('app').hidden=false;
+$('professional').addEventListener('change',()=>{$('date').disabled=!$('professional').value;$('date').value='';$('slots').textContent='Selecciona una fecha para ver el horario.'});
+$('date').addEventListener('change',()=>{
+$('slots').replaceChildren();
+if(!selected||!$('professional').value||!$('date').value)return;
+const date=$('date').value;if(date<today||date>$('date').max){$('slots').textContent='Selecciona una fecha válida.';return}
+const day=new Date(date+'T12:00:00Z').getUTCDay(), proId=$('professional').value;
+const bh=(data.business_hours||[]).find(h=>h.weekday===day);
+const ph=(data.professional_hours||[]).find(h=>h.weekday===day&&h.professional_id===proId);
+if(!bh||bh.is_closed||!ph||ph.is_closed){$('slots').textContent='No hay atención configurada para esta fecha.';return}
+const mins=t=>{const parts=(t||'').split(':');return Number(parts[0])*60+Number(parts[1])};
+const start=Math.max(mins(bh.opens_at),mins(ph.opens_at)),end=Math.min(mins(bh.closes_at),mins(ph.closes_at));
+if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){$('slots').textContent='No hay coincidencia entre el horario general y el de este profesional.';return}
+let count=0;for(let m=Math.ceil(start/30)*30;m+selected.duration_minutes<=end;m+=30){
+const button=document.createElement('button');button.className='slot';button.disabled=true;
+button.textContent=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');button.title='Horario de referencia. Las reservas aún no están habilitadas.';
+$('slots').appendChild(button);count++;
+}
+if(!count)$('slots').textContent='No hay bloques de tiempo que alcancen para este servicio.';
+});
+}catch(e){$('message').textContent='No pudimos cargar la información de reservas. Actualiza la página.';console.error(e)}
+})();
+</script></body></html>
