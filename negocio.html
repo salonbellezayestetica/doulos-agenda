@@ -8,64 +8,57 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--primary:#1B2456;--secondary:#58A5FF;--ink:#1E2540;--muted:#677083}
-*{box-sizing:border-box}html{min-height:100%;background:#f6f7fa}body{margin:0;font-family:"DM Sans",Arial,sans-serif;color:var(--ink)}
-main{max-width:1120px;margin:clamp(18px,5vh,56px) auto;min-height:660px;display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1fr);background:white;border-radius:28px;box-shadow:0 28px 75px #1b24561a;overflow:hidden}
-.visual{background:#f7f3f2;display:flex;align-items:stretch;justify-content:stretch;min-width:0;min-height:640px;overflow:hidden}
-.visual img{display:block;width:100%;height:100%;max-height:660px;object-fit:cover;object-position:center 50%;border:0;border-radius:0}
-.visual.has-poster img{height:400px;max-height:400px;align-self:center;object-fit:cover;object-position:center 52%;border-radius:18px;box-shadow:0 12px 40px #17264a1a;margin:18px}
-.visual.has-poster{align-items:center;background:radial-gradient(circle at 50% 55%,#f2e4df,#f8f2ef 70%);padding:12px}
-.visual.has-poster img{width:calc(100% - 36px)}
-.visual.empty{background:linear-gradient(135deg,#f4f6ff,#e5edff)}
-.visual.empty::before{content:"";display:block;width:min(80%,440px);aspect-ratio:3/4;border:1px solid #bccceb;border-radius:22px;background:radial-gradient(circle at 55% 38%,#9ec7ff70,transparent 55%),linear-gradient(140deg,#fff,#e5ecff)}
-.content{display:flex;align-items:center;justify-content:center;padding:52px clamp(22px,5vw,76px);background:#fff;min-width:0}
-.inner{width:100%;max-width:480px;text-align:center}
-.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--primary);font-weight:700}
-h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(35px,4.8vw,63px);line-height:1.13;font-weight:500;letter-spacing:-.04em;margin:17px 0 11px;color:var(--primary)}
-.headline-accent{font-size:clamp(20px,3vw,31px);color:var(--primary);margin:0 0 16px;font-family:Georgia,serif;font-style:italic}
-.subtitle{margin:0 auto 26px;color:#6d7486;font-size:15px;line-height:1.7;max-width:340px}
-.business-logo{max-width:186px;max-height:140px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto 16px}
-.business-name{margin:4px 0 24px;font-size:18px;font-weight:700;overflow-wrap:anywhere}
-.actions{display:flex;flex-direction:column;gap:12px;max-width:340px;margin:auto}
-.button{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;padding:15px 20px;border-radius:100px;text-decoration:none;font-size:15px;font-weight:700;min-height:54px}
-.button.main{background:var(--primary);color:white;box-shadow:0 10px 24px #132c601f}
-.button.light{background:#f0f2f7;color:#273552}
-.notice{margin:10px auto 0;color:#6a7285;font-size:12px;line-height:1.55}
-.footer{margin-top:40px;color:#8590a0;font-size:12px}
-.footer strong{color:#1B2456}
-.status{padding:35px 20px;text-align:center;margin:auto;color:#374467;max-width:540px}
+:root{--primary:#1B2456;--secondary:#58A5FF;--ink:#1E2540}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{font-family:"DM Sans",Arial,sans-serif;background:#f5f0ed;color:var(--ink)}
 [hidden]{display:none!important}
-@media(max-width:780px){
-main{display:flex;flex-direction:column;min-height:0;margin:0;border-radius:0;box-shadow:none}
-.visual{padding:0;min-height:240px;max-height:350px;background:#f8f3f0}
-.visual img{display:block;width:100%;height:280px;max-height:350px;object-fit:cover;object-position:center 52%;border-radius:0;box-shadow:none}
-.visual.has-poster{min-height:270px;max-height:310px;padding:0}
-.visual.has-poster img{width:100%;height:280px;max-height:310px;margin:0;border-radius:0;object-fit:cover;object-position:center 52%;box-shadow:none}
-.visual.empty{min-height:135px}
-.visual.empty::before{width:100px;aspect-ratio:1/1}
-.content{padding:32px 22px 35px}
-h1{font-size:42px}.inner{max-width:540px}
+.status{padding:35px 20px;text-align:center;margin:auto;color:#374467;max-width:540px}
+main{height:100dvh;min-height:580px;width:100%;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f4edeb}
+.visual{position:absolute;inset:0;z-index:-1;display:flex;align-items:center;justify-content:center}
+.visual::before{content:"";position:absolute;inset:-22px;background-image:var(--cover-background,linear-gradient(135deg,#efe9f4,#c4dafa));background-position:center;background-repeat:no-repeat;background-size:cover;filter:blur(26px);opacity:.67;transform:scale(1.06)}
+.visual::after{content:"";position:absolute;inset:auto 0 0;height:41%;background:linear-gradient(to bottom,transparent 0%,#fff7 27%,#faf5f2e8 70%,#faf5f2f2 100%);pointer-events:none}
+.visual img{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.visual.empty{background:radial-gradient(circle at 65% 30%,#b8d1f8,#f8f1f0 72%)}
+.brand{position:absolute;top:clamp(12px,2vw,26px);right:clamp(12px,2vw,28px);z-index:2;display:flex;align-items:center;gap:10px;border-radius:14px;padding:7px 12px;background:#fffdfaeb;box-shadow:0 5px 22px #1b24561c;max-width:min(55vw,290px)}
+.business-logo{width:44px;height:44px;object-fit:contain;flex-shrink:0}
+.business-name{font-size:13px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.content{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(100% - 32px,450px);z-index:2;text-align:center}
+.actions{display:flex;flex-direction:column;gap:11px}
+.button{display:flex;justify-content:center;align-items:center;min-height:51px;padding:13px 22px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 5px 19px #1b24561a}
+.button.main{background:var(--primary);color:#fff}
+.button.light{background:#ffffffeb;color:#243153}
+.notice{font-size:11px;line-height:1.4;color:#46516b;max-width:360px;margin:11px auto 0;text-shadow:0 1px #fff}
+.footer{font-size:11px;color:#334063;margin:9px auto 0}
+@media(max-width:650px){
+main{height:100dvh;min-height:530px}
+.brand{top:12px;right:12px;padding:6px 9px;max-width:55vw}
+.business-logo{height:35px;width:35px}
+.business-name{font-size:12px}
+.content{width:calc(100% - 34px);max-width:385px}
+.button{min-height:48px}
 }
-@media(min-width:781px) and (max-width:1160px){main{margin:24px 18px}}
+@media(max-height:610px){
+.content{bottom:8px}
+.button{min-height:42px;padding:9px 20px}
+.actions{gap:7px}
+.notice{margin:5px auto}
+}
 </style></head>
 <body>
 <div id="loading" class="status" role="status">Cargando la página del negocio…</div>
 <main id="page" hidden>
-<section class="visual" id="visual"><img id="cover" alt="Portada del negocio" hidden></section>
-<section class="content"><div class="inner">
-<div class="eyebrow">Bienvenido a</div>
-<h1>Agenda tu cita</h1>
-<p class="headline-accent">a tu manera</p>
-<p class="subtitle">Un espacio para organizar tus reservas de manera sencilla y rápida.</p>
-<img id="logo" class="business-logo" alt="Logo del negocio" hidden>
-<div class="business-name" id="businessName"></div>
+<section class="visual" id="visual" aria-label="Imagen de portada del negocio"><img id="cover" alt="Portada del negocio" hidden></section>
+<div class="brand" id="brand"><img id="logo" class="business-logo" alt="Logo del negocio" hidden><span class="business-name" id="businessName"></span></div>
+<section class="content" aria-label="Acciones del negocio">
 <div class="actions">
 <span class="button main" aria-disabled="true">Agendar ahora · Próximamente</span>
 <a class="button light" href="./admin.html">Acceso del negocio</a>
 </div>
-<p class="notice">Estamos preparando el sistema de reservas. Todavía no es posible confirmar citas desde esta página.</p>
+<p class="notice">Las reservas todavía no están habilitadas. Estamos preparando la agenda.</p>
 <div class="footer">Impulsado por <strong>Doulos Agenda</strong></div>
-</div></section></main>
+</section>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
 <script>
 (async function(){
@@ -89,7 +82,10 @@ const showImage=(id,url)=>{
   el.src=url;el.hidden=false;
   el.onerror=()=>{el.hidden=true;el.removeAttribute('src');if(id==='cover')document.getElementById('visual').classList.add('empty')};
 };
-if(data.cover_image_url){showImage('cover',data.cover_image_url);if(slug==='doulos-demo')document.getElementById('visual').classList.add('has-poster');}else document.getElementById('visual').classList.add('empty');
+if(data.cover_image_url){
+showImage('cover',data.cover_image_url);
+try{const parsed=new URL(data.cover_image_url);if(parsed.protocol==='https:')document.getElementById('visual').style.setProperty('--cover-background','url('+JSON.stringify(parsed.href)+')');}catch(_){}
+}else document.getElementById('visual').classList.add('empty');
 showImage('logo',data.logo_url);
 loading.hidden=true;document.getElementById('page').hidden=false;
 }catch(e){loading.textContent='No se pudo cargar la portada. Actualiza la página e inténtalo de nuevo.';console.error('Error loading business page:',e);}
