@@ -53,6 +53,13 @@ button:disabled{opacity:.55;cursor:wait}
 .professional-card small{display:block;margin-top:5px;color:#65718a}
 .professional-card button{margin:0}
 .assignment-box{margin-top:10px;display:grid;gap:8px}
+.professional-schedule{margin-top:14px;padding:14px;background:#f4f7fd;border:1px solid #dde7f7;border-radius:13px}
+.professional-schedule summary{color:#1b2456;font-weight:700;cursor:pointer}
+.professional-schedule .hours-row{grid-template-columns:1.3fr 1fr 1fr auto}
+.professional-schedule .hours-row input[type=time]{width:100%}
+.professional-schedule .schedule-save{margin-top:12px}
+.professional-schedule .alert{margin-top:8px}
+@media(max-width:650px){.professional-schedule .hours-row{grid-template-columns:1fr 1fr}.professional-schedule .hours-row .day{grid-column:span 2}}
 .assignment-box label{margin:0;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500}
 .assignment-box input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}
 .hours-row{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #edf1f8}
@@ -346,13 +353,14 @@ async function loadProfessionals(){
 const list=$('professionalList');list.replaceChildren();status('professionalMessage','');
 const orgId=currentId;
 if(!orgId||!owned.some(o=>o.organization_id===orgId))return status('professionalMessage','No se pudo verificar el negocio.');
-const [people,services,links]=await Promise.all([
+const [people,services,links,professionalHours]=await Promise.all([
 client.from('professionals').select('id,name,description,active').eq('organization_id',orgId).order('created_at',{ascending:true}),
 client.from('services').select('id,name,active').eq('organization_id',orgId).eq('active',true),
-client.from('professional_services').select('professional_id,service_id').eq('organization_id',orgId)
+client.from('professional_services').select('professional_id,service_id').eq('organization_id',orgId),
+client.from('professional_hours').select('id,professional_id,weekday,opens_at,closes_at,is_closed').eq('organization_id',orgId)
 ]);
 const {data,error}=people;
-if(services.error||links.error)return status('professionalMessage','No se pudieron cargar las asignaciones: '+(services.error||links.error).message);
+if(services.error||links.error||professionalHours.error)return status('professionalMessage','No se pudieron cargar los datos: '+(services.error||links.error||professionalHours.error).message);
 if(orgId!==currentId)return;
 if(error)return status('professionalMessage','No se pudieron cargar los profesionales: '+error.message);
 if(!data?.length){const empty=document.createElement('p');empty.className='small';empty.textContent='Aún no hay profesionales registrados.';list.appendChild(empty);return}
@@ -389,7 +397,44 @@ finally{cb.disabled=false}
 });
 });
 if(!(services.data||[]).length){const hint=document.createElement('small');hint.textContent='Crea y activa servicios para poder asignarlos.';assignments.appendChild(hint)}
-info.appendChild(assignments);card.append(info,button);list.appendChild(card)
+info.appendChild(assignments);
+const schedule=document.createElement('details');schedule.className='professional-schedule';
+const summary=document.createElement('summary');summary.textContent='Configurar horario de '+pro.name;schedule.appendChild(summary);
+const help=document.createElement('p');help.className='small';help.textContent='Puedes definir días y horas diferentes para esta persona. Por defecto, puedes copiar el horario general del negocio.';schedule.appendChild(help);
+const rows=document.createElement('div');schedule.appendChild(rows);
+const defaults={0:true,1:false,2:false,3:false,4:false,5:false,6:true};
+const savedForPro=(professionalHours.data||[]).filter(h=>h.professional_id===pro.id);
+weekdays.forEach((day,i)=>{
+const saved=savedForPro.find(h=>h.weekday===i);
+const row=document.createElement('div');row.className='hours-row';row.dataset.weekday=String(i);
+const dayLabel=document.createElement('strong');dayLabel.className='day';dayLabel.textContent=day;
+const open=document.createElement('input');open.type='time';open.value=(saved?.opens_at||'09:00').slice(0,5);open.setAttribute('aria-label','Inicio de '+day+' para '+pro.name);
+const close=document.createElement('input');close.type='time';close.value=(saved?.closes_at||'18:00').slice(0,5);close.setAttribute('aria-label','Fin de '+day+' para '+pro.name);
+const from=document.createElement('label');from.textContent='Desde';from.appendChild(open);
+const to=document.createElement('label');to.textContent='Hasta';to.appendChild(close);
+const closedLabel=document.createElement('label');closedLabel.className='closed';const closed=document.createElement('input');closed.type='checkbox';closed.checked=saved?!!saved.is_closed:defaults[i];closedLabel.append(closed,document.createTextNode('No atiende'));
+function sync(){open.disabled=closed.checked;close.disabled=closed.checked}closed.addEventListener('change',sync);sync();
+row.append(dayLabel,from,to,closedLabel);rows.appendChild(row);
+});
+const save=document.createElement('button');save.type='button';save.className='schedule-save';save.textContent='Guardar horario de '+pro.name;
+const message=document.createElement('p');message.className='alert';message.setAttribute('role','status');
+save.addEventListener('click',async()=>{
+if(orgId!==currentId)return;
+const payload=[...rows.children].map(row=>{
+const inputs=row.querySelectorAll('input');const is_closed=inputs[2].checked;
+return {organization_id:orgId,professional_id:pro.id,weekday:Number(row.dataset.weekday),opens_at:is_closed?null:inputs[0].value,closes_at:is_closed?null:inputs[1].value,is_closed};
+});
+if(payload.some(h=>!h.is_closed&&(!h.opens_at||!h.closes_at||h.opens_at>=h.closes_at))){message.textContent='Revisa las horas: el cierre debe ser posterior a la apertura.';return}
+save.disabled=true;message.textContent='Guardando horario…';
+try{
+const {error}=await client.from('professional_hours').upsert(payload,{onConflict:'professional_id,weekday'});
+if(error)throw error;
+message.textContent='¡Horario del profesional guardado correctamente!';message.classList.add('good');
+}catch(e){message.classList.remove('good');message.textContent='No se pudo guardar: '+(e.message||'Error desconocido')}
+finally{save.disabled=false}
+});
+schedule.append(save,message);info.appendChild(schedule);
+card.append(info,button);list.appendChild(card)
 });
 }
 const weekdays=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
