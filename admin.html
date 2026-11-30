@@ -38,6 +38,16 @@ button:disabled{opacity:.55;cursor:wait}
 .good{color:#145d44}
 .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .small{font-size:12px;color:#62718e}
+.services-panel{margin-top:32px;border-top:1px solid #e1e6f3;padding-top:29px}
+.services-panel h2{margin-bottom:6px}.services-panel .intro{margin-top:0;font-size:13px}
+.service-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;align-items:end}
+.service-list{margin:20px 0 0;display:grid;gap:11px}
+.service-item{border:1px solid #dce5f4;background:#fbfcff;border-radius:13px;padding:15px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.service-item strong{display:block;color:#1b2456;overflow-wrap:anywhere}
+.service-item small{display:block;color:#65718a;margin-top:5px}
+.service-item button{margin:0;font-size:12px;padding:9px 13px;white-space:nowrap}
+.service-item.inactive{opacity:.68}
+@media(max-width:650px){.service-grid{grid-template-columns:1fr}.service-item{align-items:flex-start;flex-direction:column}}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:22px}}
 </style></head><body>
 <header><div class="brand-lockup"><img class="brand-logo" src="https://fwwhjghxuuguipcnpdlf.supabase.co/storage/v1/object/public/doulos-assets/d3fb4251-ed17-4d42-88d6-00a37f66358c/logo.png" alt="Logo oficial de Doulos" width="118" height="68"><div><strong>Doulos Agenda</strong><small>ADMINISTRACIÓN PRIVADA</small></div></div><a href="./">Volver a la portada</a></header>
@@ -110,6 +120,21 @@ button:disabled{opacity:.55;cursor:wait}
 <p id="saveMessage" class="alert" role="status"></p>
 </form>
 <p id="adminMessage" class="alert" role="status"></p>
+<section class="services-panel" id="servicesPanel" hidden>
+<h2>Servicios del negocio</h2>
+<p class="intro">Crea los servicios que tus clientes podrán reservar cuando habilitemos la agenda.</p>
+<form id="serviceForm">
+<div class="service-grid">
+<label>Nombre del servicio<input id="serviceName" maxlength="120" placeholder="Ej. Corte de cabello" required></label>
+<label>Duración (minutos)<input id="serviceDuration" type="number" min="5" max="1440" step="5" value="30" required></label>
+<label>Precio (COP)<input id="servicePrice" type="number" min="0" max="999999999" step="1" value="0" required></label>
+</div>
+<label>Descripción (opcional)<input id="serviceDescription" maxlength="300" placeholder="Información que verá el cliente"></label>
+<button id="createServiceButton" type="submit">Agregar servicio</button>
+<p id="serviceMessage" class="alert" role="status"></p>
+</form>
+<div id="serviceList" class="service-list" aria-live="polite"></div>
+</section>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
@@ -211,15 +236,42 @@ showPalettes(colors);status('paletteMessage','Colores detectados: '+colors.join(
 finally{button.disabled=false}
 }
 function fill(data){$('businessName').value=data.business_name||'';$('contactEmail').value=data.contact_email||'';$('contactPhone').value=data.contact_phone||'';$('timezone').value=data.timezone||'America/Bogota';$('primaryColor').value=/^#[0-9a-f]{6}$/i.test(data.primary_color||'')?data.primary_color:'#1B2456';$('secondaryColor').value=/^#[0-9a-f]{6}$/i.test(data.secondary_color||'')?data.secondary_color:'#58A5FF';$('logoUrl').value=data.logo_url||'';$('coverUrl').value=data.cover_image_url||'';const logo=$('logoPreview');logo.hidden=!data.logo_url;if(data.logo_url)logo.src=data.logo_url;$('logoPreviewHint').hidden=!!data.logo_url;const cover=$('coverPreview');cover.hidden=!data.cover_image_url;if(data.cover_image_url)cover.src=data.cover_image_url;$('coverPreviewHint').hidden=!!data.cover_image_url}
+async function loadServices(){
+const list=$('serviceList');list.replaceChildren();status('serviceMessage','');
+if(!currentId||!owned.some(o=>o.organization_id===currentId)){status('serviceMessage','No se pudo verificar este negocio.');return}
+const forOrg=currentId;
+const {data,error}=await client.from('services').select('id,name,description,duration_minutes,price,active').eq('organization_id',forOrg).order('created_at',{ascending:true});
+if(forOrg!==currentId)return;
+if(error){status('serviceMessage','No pudimos cargar los servicios: '+error.message);return}
+if(!data?.length){const empty=document.createElement('p');empty.className='small';empty.textContent='Aún no hay servicios registrados. Puedes crear el primero arriba.';list.appendChild(empty);return}
+const currency=new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0});
+data.forEach(service=>{
+const item=document.createElement('div');item.className='service-item'+(service.active?'':' inactive');
+const info=document.createElement('div');
+const title=document.createElement('strong');title.textContent=service.name;
+const details=document.createElement('small');details.textContent=service.duration_minutes+' min · '+currency.format(service.price)+' · '+(service.active?'Activo':'Inactivo')+(service.description?' · '+service.description:'');
+const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=service.active?'Desactivar':'Activar';
+button.addEventListener('click',async()=>{
+if(currentId!==forOrg)return;
+button.disabled=true;
+try{
+const {error}=await client.from('services').update({active:!service.active}).eq('id',service.id).eq('organization_id',forOrg);
+if(error)throw error;
+await loadServices();status('serviceMessage','Servicio actualizado correctamente.',true);
+}catch(e){status('serviceMessage','No se pudo actualizar el servicio: '+(e.message||'Error desconocido'))}finally{button.disabled=false}
+});
+info.append(title,details);item.append(info,button);list.appendChild(item);
+});
+}
 async function loadSettings(){
-form.classList.add('hidden');status('adminMessage','');status('saveMessage','');
+form.classList.add('hidden');$('servicesPanel').hidden=true;status('adminMessage','');status('saveMessage','');
 currentId=$('orgSelect').value;
 $('publicPageLink').href='./negocio.html?negocio='+encodeURIComponent((owned.find(o=>o.organization_id===currentId)?.organizations?.slug)||'');
 if(!owned.some(o=>o.organization_id===currentId))return status('adminMessage','No tienes permisos de administración sobre ese negocio.');
 const {data,error}=await client.from('business_settings').select('business_name,contact_email,contact_phone,timezone,primary_color,secondary_color,logo_url,cover_image_url').eq('organization_id',currentId).maybeSingle();
 if(error)return status('adminMessage','No se pudieron cargar los ajustes: '+error.message);
 if(!data)return status('adminMessage','Este negocio aún no tiene una configuración inicial. Contacta al soporte.');
-fill(data);form.classList.remove('hidden');
+fill(data);form.classList.remove('hidden');$('servicesPanel').hidden=false;await loadServices();
 }
 async function loadAdmin(){
 status('adminMessage','Cargando negocios…');
@@ -271,6 +323,23 @@ e.preventDefault();const btn=$('loginButton');btn.disabled=true;status('loginMes
 try{const {error}=await client.auth.signInWithPassword({email:val('email'),password:$('password').value});if(error){status('loginMessage','No se pudo iniciar sesión: '+error.message);return}$('password').value='';status('loginMessage','');await loadAdmin()}catch(e){status('loginMessage','No se pudo conectar: '+(e?.message||'Inténtalo nuevamente.'))}finally{btn.disabled=false}
 });
 $('orgSelect').addEventListener('change',loadSettings);
+$('serviceForm').addEventListener('submit',async e=>{
+e.preventDefault();
+if(!currentId||!owned.some(o=>o.organization_id===currentId))return status('serviceMessage','No tienes acceso para editar los servicios de este negocio.');
+const name=val('serviceName'),description=val('serviceDescription'),duration=Number(val('serviceDuration')),price=Number(val('servicePrice'));
+if(!name||name.length>120)return status('serviceMessage','Escribe un nombre válido para el servicio.');
+if(!Number.isInteger(duration)||duration<5||duration>1440)return status('serviceMessage','La duración debe estar entre 5 y 1440 minutos.');
+if(!Number.isFinite(price)||price<0||price>999999999)return status('serviceMessage','Escribe un precio válido.');
+const btn=$('createServiceButton');btn.disabled=true;status('serviceMessage','Guardando servicio…');
+try{
+const {error}=await client.from('services').insert({organization_id:currentId,name,description:description||null,duration_minutes:duration,price,active:true});
+if(error)throw error;
+$('serviceForm').reset();
+await loadServices();status('serviceMessage','¡Servicio creado correctamente!',true);
+}catch(e){status('serviceMessage','No se pudo crear el servicio: '+(e.message||'Error desconocido'))}
+finally{btn.disabled=false}
+});
+
 $('analyzeLogoButton').addEventListener('click',analyzeLogo);
 $('uploadLogoButton').addEventListener('click',uploadLogo);
 $('uploadCoverButton').addEventListener('click',uploadCover);
