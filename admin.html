@@ -63,6 +63,7 @@ button:disabled{opacity:.55;cursor:wait}
 <div class="actions" style="justify-content:space-between"><h1>Personaliza tu negocio</h1><button class="secondary" id="logoutButton" type="button">Cerrar sesión</button></div>
 <p>Estos cambios se guardan en el negocio que administras. Otros negocios no podrán modificarlos con tu sesión.</p>
 <label>Negocio que administras<select id="orgSelect"></select></label>
+<p><a id="publicPageLink" href="./negocio.html" target="_blank" rel="noopener noreferrer" style="color:#006ced;font-weight:700">Ver página pública de mi negocio ↗</a></p>
 <form id="settingsForm" class="hidden">
 <div class="grid">
 <label>Nombre del negocio<input id="businessName" maxlength="120" required></label>
@@ -213,6 +214,7 @@ function fill(data){$('businessName').value=data.business_name||'';$('contactEma
 async function loadSettings(){
 form.classList.add('hidden');status('adminMessage','');status('saveMessage','');
 currentId=$('orgSelect').value;
+$('publicPageLink').href='./negocio.html?negocio='+encodeURIComponent((owned.find(o=>o.organization_id===currentId)?.organizations?.slug)||'');
 if(!owned.some(o=>o.organization_id===currentId))return status('adminMessage','No tienes permisos de administración sobre ese negocio.');
 const {data,error}=await client.from('business_settings').select('business_name,contact_email,contact_phone,timezone,primary_color,secondary_color,logo_url,cover_image_url').eq('organization_id',currentId).maybeSingle();
 if(error)return status('adminMessage','No se pudieron cargar los ajustes: '+error.message);
@@ -224,7 +226,7 @@ status('adminMessage','Cargando negocios…');
 const {data:{user},error:authError}=await client.auth.getUser();
 if(authError||!user){showLogged(false);return}
 showLogged(true);
-const {data,error}=await client.from('organization_members').select('organization_id,role,organizations(name)').eq('user_id',user.id).in('role',['owner','admin']);
+const {data,error}=await client.from('organization_members').select('organization_id,role,organizations(name,slug)').eq('user_id',user.id).in('role',['owner','admin']);
 if(error)return status('adminMessage','No se pudo revisar tu acceso: '+error.message);
 owned=data||[];
 const sel=$('orgSelect');sel.replaceChildren();
