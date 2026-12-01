@@ -56,7 +56,7 @@ footer{background:var(--night);padding:26px 28px;text-align:center;color:#C6DBF8
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <link rel="icon" href="data:image/webp;base64,UklGRoQOAABXRUJQVlA4IHgOAAAwUgCdASpoAWgBPnk8nEqko6KhoZVYgJAPCWdu/EMTBDKIIsJSuVJmJ7k9Z95nN1gm9I+S71mfnX/r+4Rz4PMN+5/rA/5v9yve/6AH9c6mX0Kv2R63X+z4MR/ke27/QcsWkd+8EVbAC/Ff6X/qd7Hgr9gLvBxF6TKdi/vPIx+ef6L2F/1564gT5xxeZ9uZ9uZ9uahnnLi8z7cz7cz7cz7cy50o85bsHheFKPOmPyfCz1Xml4Z2Xmfdo/f2Ian/mj2GDgHZebnx///+a6ncIk6GRivCopS///v47N+//deiTlxecF///1wqh///+aXv+FOPOXHE/9VgTu+KaQP////5OheFHnKX36H7tbOPqSgUGAocWxkOHOFiN5Mx1VZgp9fNNe2L8iBEmKmp7yiymKXw7EUUPPXYhxi9k6E8/UEq7Z2xqwiNKrd+JueTX7SEYwFhjnWHVKmkscYqda1g0wNgoLiEv7uRV9WkfjWRr3nEYzIjclRGNnlzNRNVMUwkQOJFMj0HJHZ3iCZrVYVOoEvzsoeZgXbiuYa0GDt6ESqNwhA3rvQ6WI4f57HiKt6ma8NUovb9NP/0tG/mYuIOzwV5R+j8KlWObCiGK0pPPGoXYmNzfLYqaXxN83l/BGvWVUeTPYDI3+25QSyafzVxuFVjQwz+i9YhVuBkTgZh0Tly75wLio3iAo++KkwkGtPEyROQNFeJnjr67kKjWKQuLzyi2+VCQxs2FIbqf9HirbtdRNQgKPOXF5n8ESf//7qRCMljPJmXt4xXhTZwp//1bbZ">
-</head>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"></head>
 <body>
 <div class="topbar">
 <header class="nav">
@@ -84,5 +84,5 @@ footer{background:var(--night);padding:26px 28px;text-align:center;color:#C6DBF8
 <div class="info"><strong>Estado de desarrollo:</strong> esta portada ya es pública, pero todavía no recibe reservas reales. El sistema de citas, la personalización por negocio y la sincronización individual con Google Calendar se están desarrollando y probarán antes de su lanzamiento comercial.</div>
 </main>
 <footer>© Doulos Soluciones Empresariales · Conectar para servir.</footer>
-</body>
+<script>if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Doulos: registro de aplicación no disponible',e));}</script></body>
 </html>
