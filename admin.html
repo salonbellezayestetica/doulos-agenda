@@ -76,6 +76,12 @@ button:disabled{opacity:.55;cursor:wait}
 #newServiceImagePreview{display:block;width:132px;height:110px;object-fit:cover;border-radius:11px;margin-top:10px;border:1px solid #dce5f4}
 @media(max-width:650px){.service-grid{grid-template-columns:1fr}.service-item{align-items:flex-start;flex-direction:column}}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:22px}}
+.calendar-integration{margin:20px 0;padding:24px;border:1px solid #dce6f4;background:linear-gradient(135deg,#fff,#f8faff);border-radius:18px;box-shadow:0 9px 24px #172a4d0b}
+.calendar-integration h2{margin:0 0 7px;font-size:23px}.calendar-integration p{margin:0;color:#64728b;font-size:13px;line-height:1.6}
+.google-integration-header{display:flex;justify-content:space-between;gap:14px;align-items:start}.google-integration-icon{border:3px solid #e8ecf4;color:#2470da;border-radius:12px;background:white;width:47px;height:47px;display:grid;place-items:center;flex:none;font-size:21px;font-weight:800}
+.calendar-integration label{display:block;margin-top:17px}.calendar-integration select{max-width:500px}.google-status{border:1px solid #e0e7f1;border-radius:12px;padding:13px 15px;margin:18px 0 13px;font-size:13px;color:#576e92;background:white}
+.google-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.google-actions button{margin:0}.google-note{margin-top:13px!important;font-size:12px!important}
+@media(max-width:650px){.calendar-integration{padding:17px}}
 </style></head><body>
 <header><div class="brand-lockup"><img class="brand-logo" src="https://fwwhjghxuuguipcnpdlf.supabase.co/storage/v1/object/public/doulos-assets/d3fb4251-ed17-4d42-88d6-00a37f66358c/logo.png" alt="Logo oficial de Doulos" width="118" height="68"><div><strong>Doulos Agenda</strong><small>ADMINISTRACIÓN PRIVADA</small></div></div><a href="./">Volver a la portada</a></header>
 <main>
@@ -102,6 +108,17 @@ button:disabled{opacity:.55;cursor:wait}
 <label>Negocio que administras<select id="orgSelect"></select></label>
 <p><a id="publicPageLink" href="./negocio.html" target="_blank" rel="noopener noreferrer" style="color:#006ced;font-weight:700">Ver página pública de mi negocio ↗</a></p>
 <p><a href="./agenda.html" style="display:inline-block;padding:14px 19px;border-radius:12px;background:#1B2456;color:white;text-decoration:none;font-weight:700">📅 Abrir calendario de reservas</a></p>
+<section class="calendar-integration" id="googleIntegration" hidden aria-label="Sincronización con Google Calendar">
+<div class="google-integration-header">
+<div><h2>Conecta Google Calendar</h2><p>Vincula el calendario de cada profesional con su negocio Doulos. Tus citas se mantendrán separadas de las de otras empresas.</p></div>
+<span class="google-integration-icon" aria-hidden="true">31</span>
+</div>
+<label for="googleProfessional">Calendario que vas a conectar</label>
+<select id="googleProfessional"><option value="">Calendario principal del negocio</option></select>
+<div class="google-status" id="googleConnectionStatus" role="status">Consultando integración…</div>
+<div class="google-actions"><button type="button" id="googleConnectButton" disabled>Conectar con Google</button><button type="button" class="secondary" id="googleDisconnectButton" hidden>Desconectar calendario</button></div>
+<p class="google-note" id="googleSetupNote">La sincronización requiere autorizar tu cuenta con Google. No compartas tu contraseña.</p>
+</section>
 <form id="settingsForm" class="hidden">
 <div class="grid">
 <label>Nombre del negocio<input id="businessName" maxlength="120" required></label>
@@ -459,15 +476,80 @@ function sync(){open.disabled=cb.checked;close.disabled=cb.checked}cb.addEventLi
 row.append(dayLabel,labelOpen,labelClose,labelClosed);box.appendChild(row);
 })
 }
+const googleEndpoint='https://fwwhjghxuuguipcnpdlf.supabase.co/functions/v1/google-calendar-oauth';
+let googleConnections=[],googleConfigured=false,googleLoadId=0;
+async function googleRequest(action,professionalId){
+const {data:{session},error:authError}=await client.auth.getSession();
+if(authError||!session)throw Error('Tu sesión ha vencido. Inicia sesión nuevamente.');
+const response=await fetch(googleEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':publishable},body:JSON.stringify({action,organization_id:currentId,professional_id:professionalId||null})});
+const body=await response.json().catch(()=>({}));
+if(!response.ok)throw Error(body.error||'No se pudo conectar con Google Calendar.');
+return body;
+}
+function updateGoogleDisplay(){
+const id=$('googleProfessional').value||null;
+const matching=googleConnections.find(c=>(c.professional_id||null)===id);
+$('googleConnectButton').hidden=!!matching;
+$('googleConnectButton').disabled=!googleConfigured;
+$('googleDisconnectButton').hidden=!matching;
+if(matching){
+ $('googleConnectionStatus').textContent='Cuenta conectada: '+matching.google_email;
+ $('googleSetupNote').textContent='Esta cuenta está vinculada al negocio seleccionado. La sincronización de eventos se habilitará cuando se complete la configuración del proveedor.';
+}else if(!googleConfigured){
+ $('googleConnectionStatus').textContent='Integración pendiente de configuración.';
+ $('googleSetupNote').textContent='Doulos debe configurar primero las credenciales de Google Cloud (OAuth). La autorización se hará después desde este mismo botón, sin compartir contraseñas.';
+}else{
+ $('googleConnectionStatus').textContent='Sin conexión para este calendario.';
+ $('googleSetupNote').textContent='Pulsa “Conectar con Google”, elige tu cuenta y autoriza Doulos para administrar las citas.';
+}
+}
+async function loadGoogleIntegration(){
+const org=currentId,requestId=++googleLoadId;
+$('googleConnectButton').disabled=true;
+$('googleConnectionStatus').textContent='Consultando conexión de Google Calendar…';
+try{
+const response=await googleRequest('status',null);
+if(requestId!==googleLoadId||org!==currentId)return;
+googleConfigured=!!response.configured;googleConnections=response.connections||[];
+const {data:professionals,error}=await client.from('professionals').select('id,name').eq('organization_id',org).eq('active',true).order('name');
+if(error)throw error;
+if(requestId!==googleLoadId||org!==currentId)return;
+const select=$('googleProfessional'),old=select.value;select.replaceChildren();
+const business=document.createElement('option');business.value='';business.textContent='Calendario principal del negocio';select.appendChild(business);
+(professionals||[]).forEach(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.name;select.appendChild(option)});
+if([...select.options].some(o=>o.value===old))select.value=old;
+updateGoogleDisplay();
+}catch(e){if(requestId===googleLoadId){$('googleConnectionStatus').textContent='No se pudo consultar la conexión: '+e.message;$('googleSetupNote').textContent='Tu agenda seguirá funcionando de manera independiente.'}}
+}
+$('googleProfessional').addEventListener('change',updateGoogleDisplay);
+$('googleConnectButton').addEventListener('click',async()=>{
+const button=$('googleConnectButton');button.disabled=true;
+$('googleConnectionStatus').textContent='Preparando la autorización segura…';
+try{
+const data=await googleRequest('start',$('googleProfessional').value);
+if(!data.url||!data.url.startsWith('https://accounts.google.com/'))throw Error('Google no devolvió un enlace válido.');
+window.location.assign(data.url);
+}catch(e){$('googleConnectionStatus').textContent=e.message;button.disabled=!googleConfigured}
+});
+$('googleDisconnectButton').addEventListener('click',async()=>{
+const selected=$('googleProfessional').value;
+if(!window.confirm('¿Desconectar este Google Calendar de Doulos? Las citas guardadas en Doulos no se eliminarán.'))return;
+$('googleDisconnectButton').disabled=true;
+try{await googleRequest('disconnect',selected);await loadGoogleIntegration()}
+catch(e){$('googleConnectionStatus').textContent='No se pudo desconectar: '+e.message}
+finally{$('googleDisconnectButton').disabled=false}
+});
+const googleResponse=new URLSearchParams(location.search).get('google_calendar');
+if(googleResponse==='connected')window.addEventListener('load',()=>{const el=$('googleSetupNote');if(el)el.textContent='Autorización de Google recibida. Consulta el estado de tu conexión.'});
 async function loadSettings(){
-form.classList.add('hidden');$('servicesPanel').hidden=true;$('professionalsPanel').hidden=true;$('hoursPanel').hidden=true;status('adminMessage','');status('saveMessage','');
+form.classList.add('hidden');$('servicesPanel').hidden=true;$('professionalsPanel').hidden=true;$('hoursPanel').hidden=true;$('googleIntegration').hidden=true;status('adminMessage','');status('saveMessage','');
 currentId=$('orgSelect').value;
 $('publicPageLink').href='./negocio.html?negocio='+encodeURIComponent((owned.find(o=>o.organization_id===currentId)?.organizations?.slug)||'');
 if(!owned.some(o=>o.organization_id===currentId))return status('adminMessage','No tienes permisos de administración sobre ese negocio.');
 const {data,error}=await client.from('business_settings').select('business_name,contact_email,contact_phone,timezone,primary_color,secondary_color,logo_url,cover_image_url').eq('organization_id',currentId).maybeSingle();
 if(error)return status('adminMessage','No se pudieron cargar los ajustes: '+error.message);
 if(!data)return status('adminMessage','Este negocio aún no tiene una configuración inicial. Contacta al soporte.');
-fill(data);form.classList.remove('hidden');$('servicesPanel').hidden=false;$('professionalsPanel').hidden=false;$('hoursPanel').hidden=false;await Promise.all([loadServices(),loadProfessionals(),loadHours()]);
+fill(data);form.classList.remove('hidden');$('servicesPanel').hidden=false;$('professionalsPanel').hidden=false;$('hoursPanel').hidden=false;await Promise.all([loadServices(),loadProfessionals(),loadHours()]);$('googleIntegration').hidden=false;loadGoogleIntegration();
 }
 async function loadAdmin(){
 status('adminMessage','Cargando negocios…');
