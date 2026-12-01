@@ -118,7 +118,7 @@ button:disabled{opacity:.55;cursor:wait}
 <section class="reminder-panel" id="reminderPanel" hidden aria-label="Avisos de citas próximas">
 <h2>🔔 Recordatorios de citas</h2>
 <p>Citas que comienzan en las próximas 24 horas. Los avisos aparecen aquí automáticamente mientras tengas el panel abierto. El envío por correo y WhatsApp aún no está activado.</p>
-<div id="reminderItems" aria-live="polite"></div>
+<details style="margin:12px 0"><summary style="cursor:pointer;font-weight:700">Configurar notificaciones</summary><form id="notificationPrefs" style="margin:12px 0"><div style="display:grid;gap:10px"><label><input style="width:auto" type="checkbox" id="notifyDaily"> Resumen diario</label><label>Hora del resumen<input type="time" id="notifyDailyTime" required></label><label><input style="width:auto" type="checkbox" id="notifyClient"> Recordatorio para clientes (WhatsApp pendiente de conexión)</label><label>Minutos antes para clientes<input type="number" id="notifyClientMinutes" min="5" max="1440" required></label><label><input style="width:auto" type="checkbox" id="notifyStaff"> Avisos al negocio y profesionales</label><label>Minutos antes para el equipo<input type="number" id="notifyStaffMinutes" min="5" max="1440" required></label><label><input style="width:auto" type="checkbox" id="notifyBooking"> Nuevas reservas</label><label><input style="width:auto" type="checkbox" id="notifyChanges"> Cancelaciones y reprogramaciones</label><button type="submit" id="notifySave" disabled>Guardar preferencias</button><p id="notifyStatus" role="status"></p><small>Las preferencias se guardan por negocio. El envío automático por WhatsApp y las notificaciones push aún no están conectados.</small></div></form></details><div id="reminderItems" aria-live="polite"></div>
 <button type="button" class="secondary" id="reminderRefresh" style="margin-top:8px">Actualizar recordatorios</button>
 <p id="reminderFeedback" class="small" role="status"></p>
 </section>
@@ -531,6 +531,24 @@ content.append(title,details);item.append(symbol,content);box.appendChild(item)
 });
 $('reminderFeedback').textContent=reminders.length+' aviso(s) activos. Solo se muestran dentro de Doulos.';
 }
+const notifyFields={notification_daily_enabled:'notifyDaily',notification_daily_time:'notifyDailyTime',notification_client_enabled:'notifyClient',notification_client_minutes:'notifyClientMinutes',notification_staff_enabled:'notifyStaff',notification_staff_minutes:'notifyStaffMinutes',notification_new_booking:'notifyBooking',notification_changes:'notifyChanges'};
+let notifyOrg=null;
+async function loadNotificationPrefs(){
+const org=currentId;notifyOrg=null;$('notifySave').disabled=true;$('notifyStatus').textContent='Cargando preferencias…';
+const {data,error}=await client.from('business_settings').select(Object.keys(notifyFields).join(',')).eq('organization_id',org).single();
+if(org!==currentId)return;
+if(error||!data){$('notifyStatus').textContent='No se pudieron cargar las preferencias.';return}
+for(const [field,id] of Object.entries(notifyFields)){const el=$(id);if(el.type==='checkbox')el.checked=data[field]===true;else el.value=el.type==='time'?String(data[field]).slice(0,5):data[field]}
+notifyOrg=org;$('notifySave').disabled=false;$('notifyStatus').textContent='';
+}
+$('notificationPrefs').addEventListener('submit',async e=>{
+e.preventDefault();const org=currentId;if(!org||notifyOrg!==org||!owned.some(o=>o.organization_id===org))return;
+const patch={};for(const [field,id] of Object.entries(notifyFields)){const el=$(id);patch[field]=el.type==='checkbox'?el.checked:el.type==='number'?Number(el.value):el.value}
+$('notifySave').disabled=true;$('notifyStatus').textContent='Guardando…';
+try{const {data,error}=await client.from('business_settings').update(patch).eq('organization_id',org).select('organization_id').single();if(error||!data)throw error||new Error('No se guardó');if(org===currentId)$('notifyStatus').textContent='Preferencias guardadas correctamente.'}
+catch(err){if(org===currentId)$('notifyStatus').textContent='No se pudieron guardar las preferencias.'}
+finally{if(org===currentId&&notifyOrg===org)$('notifySave').disabled=false}
+});
 $('reminderRefresh').addEventListener('click',loadReminders);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('reminderPanel').hidden)loadReminders()});
 setInterval(()=>{if(!document.hidden&&!$('reminderPanel').hidden)loadReminders()},60000);
@@ -542,7 +560,7 @@ if(!owned.some(o=>o.organization_id===currentId))return status('adminMessage','N
 const {data,error}=await client.from('business_settings').select('business_name,contact_email,contact_phone,timezone,primary_color,secondary_color,logo_url,cover_image_url').eq('organization_id',currentId).maybeSingle();
 if(error)return status('adminMessage','No se pudieron cargar los ajustes: '+error.message);
 if(!data)return status('adminMessage','Este negocio aún no tiene una configuración inicial. Contacta al soporte.');
-fill(data);form.classList.remove('hidden');$('reminderPanel').hidden=false;loadReminders();$('servicesPanel').hidden=false;$('professionalsPanel').hidden=false;$('hoursPanel').hidden=false;await Promise.all([loadServices(),loadProfessionals(),loadHours()]);
+fill(data);form.classList.remove('hidden');$('reminderPanel').hidden=false;loadReminders();loadNotificationPrefs();$('servicesPanel').hidden=false;$('professionalsPanel').hidden=false;$('hoursPanel').hidden=false;await Promise.all([loadServices(),loadProfessionals(),loadHours()]);
 }
 async function loadAdmin(){
 status('adminMessage','Cargando negocios…');
