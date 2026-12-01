@@ -4,6 +4,7 @@
 header{background:var(--navy);color:white;padding:18px max(18px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px}header strong{font-size:17px}header a{color:white;font-size:13px;font-weight:700}
 main{max-width:1100px;margin:34px auto;padding:0 18px 70px}.paper{background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(19px,3vw,30px);box-shadow:0 15px 30px #1e2b590c}h1{font-family:"Playfair Display",serif;color:var(--navy);font-size:clamp(30px,5vw,40px);margin:0 0 9px}h2{font-size:16px;color:var(--navy);margin:0}.intro{color:var(--muted);line-height:1.6;margin:0 0 22px}label{display:block;font-size:12px;font-weight:700;color:#5b6680}select{display:block;margin-top:8px;width:100%;border:1px solid #d4ddeb;background:white;border-radius:11px;padding:12px;color:var(--navy)}.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}.navigation{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:19px;margin-top:12px}.navigation strong{margin-left:auto;font-size:15px;color:var(--navy)}.button{border:1px solid #dbe3ef;border-radius:10px;background:#fff;color:var(--navy);font-weight:700;padding:10px 15px}.button:hover{background:#f1f6ff}.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}.metric{background:#f3f6fc;border-radius:12px;padding:13px 17px;color:#6b7893}.metric strong{color:var(--navy);font-size:19px;margin-right:5px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:13px 0 25px}.wd{text-align:center;color:#8390a7;font-size:11px;padding:5px}.day{border:1px solid #e2e9f4;background:#fff;border-radius:11px;min-height:86px;padding:11px 8px;color:var(--navy);text-align:left;font-weight:700}.day small{display:block;color:var(--blue);margin-top:10px}.day.today{border-color:var(--blue);background:#f2f7ff}.day:hover{background:#f5f9ff}.list{display:grid;gap:15px}.datecard{border:1px solid var(--line);border-radius:15px;overflow:hidden}.datehead{padding:14px 18px;background:#f2f6ff;color:var(--navy);font-weight:800}.appointment{border-top:1px solid var(--line);padding:15px 17px;display:flex;gap:12px;justify-content:space-between;align-items:center}.appointment:first-of-type{border-top:0}.appointment strong{color:var(--navy);font-size:15px}.appointment p{font-size:12px;color:var(--muted);margin:6px 0}.details{min-width:0}.actions select{width:155px;margin:0}.phone{font-size:12px}.status{margin:15px 0;color:#4d678d;line-height:1.5}.pill{display:inline-block;background:#edf4fd;color:#3c6596;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:700}.empty{padding:20px;border:1px dashed #cdd9eb;border-radius:13px;color:#72819a}#loginNotice{margin-top:18px} [hidden]{display:none!important}@media(max-width:620px){header{padding:15px 18px}main{margin:19px auto}.toolbar{grid-template-columns:1fr}.navigation strong{width:100%;margin:5px 0}.grid{gap:3px}.day{min-height:60px;padding:7px 4px;font-size:12px}.day small{font-size:10px}.appointment{align-items:stretch;flex-direction:column}.actions select{width:100%}}
+.management{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:20px 0}.manage{border:1px solid #e0e7f2;border-radius:16px;padding:20px;background:#fafcff}.manage h2{font:600 22px "Playfair Display",serif;margin:0 0 7px}.manage p{font-size:12px;line-height:1.55;color:#64718a}.manage label{margin:12px 0}.manage select,.manage input{display:block;width:100%;padding:11px;margin-top:6px;border-radius:10px;background:#fff;border:1px solid #ccd8ea;color:#1b2456}.manage button{margin-top:10px}.manage .full{background:#1b2456;color:white}.manage .full:disabled{opacity:.5}.manage-info{font-size:12px;margin:10px 0;color:#476389;line-height:1.55}.block-entry{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:9px;border:1px solid #dee6f1;border-radius:10px;font-size:12px;margin-top:7px}@media(max-width:750px){.management{grid-template-columns:1fr}}
 </style></head><body>
 <header><strong>Doulos Agenda · Administración</strong><a href="./admin.html">← Volver al panel</a></header>
 <main><section class="paper"><h1>Calendario de citas</h1><p class="intro">Consulta tus citas vigentes por día, semana o mes. Las citas desaparecen automáticamente cuando termina su horario.</p>
@@ -11,12 +12,33 @@ main{max-width:1100px;margin:34px auto;padding:0 18px 70px}.paper{background:whi
 <div id="agenda" hidden>
 <div class="toolbar"><label>Negocio<select id="org"></select></label><label>Profesional<select id="professional"><option value="">Todos los profesionales</option></select></label></div>
 <div class="toolbar"><label>Visualización<select id="view"><option value="day">Día</option><option value="week">Semana</option><option value="month">Mes</option></select></label><div class="navigation"><button class="button" id="prev" aria-label="Anterior">‹</button><button class="button" id="today">Hoy</button><button class="button" id="next" aria-label="Siguiente">›</button><button class="button" id="reload">Actualizar</button></div></div>
-<div class="navigation"><strong id="range"></strong></div><div class="metrics" id="metrics"></div><div class="grid" id="monthGrid" hidden></div><div class="list" id="appointments"></div>
+<div class="management">
+<form class="manage" id="manualForm"><h2 id="manualTitle">Nueva cita manual</h2><p>Registra reservas recibidas por teléfono o WhatsApp, o reprograma una cita existente.</p>
+<label>Servicio<select required id="manualService"></select></label>
+<label>Profesional<select required id="manualProfessional"></select></label>
+<label>Fecha<input type="date" required id="manualDate"></label>
+<label>Hora<select required id="manualTime"></select></label>
+<div id="manualCustomer"><label>Nombre completo<input id="manualName" maxlength="120" placeholder="Nombre del cliente"></label><label>WhatsApp<input id="manualPhone" maxlength="30" placeholder="Teléfono"></label></div>
+<button type="submit" class="button full" id="manualSave">Guardar cita</button>
+<button type="button" class="button" id="manualCancel" hidden>Cancelar reprogramación</button>
+<p class="manage-info" id="manualFeedback" role="status"></p>
+</form>
+<form class="manage" id="blockForm"><h2>Bloquear horarios</h2><p>Bloquea descanso, vacaciones o tiempos personales de cada profesional.</p>
+<label>Profesional<select required id="blockProfessional"></select></label>
+<label>Fecha<input type="date" required id="blockDate"></label>
+<label>Desde<input type="time" required id="blockStart"></label>
+<label>Hasta<input type="time" required id="blockEnd"></label>
+<label>Motivo opcional<input id="blockReason" maxlength="180" placeholder="Ej. Descanso"></label>
+<button class="button full" type="submit" id="blockSave">Bloquear horario</button>
+<p class="manage-info" id="blockFeedback" role="status"></p>
+<h2 style="font-size:18px;margin-top:23px">Próximos bloqueos</h2><div id="blockList"></div>
+</form>
+</div><div class="navigation"><strong id="range"></strong></div><div class="metrics" id="metrics"></div><div class="grid" id="monthGrid" hidden></div><div class="list" id="appointments"></div>
 <p id="feedback" class="status" role="status"></p>
 </div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script><script>
 (async()=>{
-'use strict';const $=id=>document.getElementById(id);let db,orgs=[],cursor=new Date(),zone='America/Bogota',loadId=0;
+'use strict';const $=id=>document.getElementById(id);let db,orgs=[],cursor=new Date(),zone='America/Bogota',loadId=0,managementServices=[],managementPros=[],managementAssignments=[],editingId=null;
 const dateISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const moveDays=(d,n)=>{const v=new Date(d);v.setDate(v.getDate()+n);return v};
 const fromISO=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)};
@@ -53,7 +75,7 @@ customersIds.length?db.from('clients').select('id,name,phone').eq('organization_
 serviceIds.length?db.from('services').select('id,name').eq('organization_id',org).in('id',serviceIds):Promise.resolve({data:[],error:null})]);
 if(id!==loadId)return;
 if(customerResult.error)throw customerResult.error;if(serviceResult.error)throw serviceResult.error;
-const clients=new Map((customerResult.data||[]).map(x=>[x.id,x])),services=new Map((serviceResult.data||[]).map(x=>[x.id,x.name])),professionals=new Map((pros.data||[]).map(x=>[x.id,x.name]));
+const clients=new Map((customerResult.data||[]).map(x=>[x.id,x])),serviceNames=new Map((serviceResult.data||[]).map(x=>[x.id,x.name])),professionalNames=new Map((pros.data||[]).map(x=>[x.id,x.name]));
 const min=dateISO(start),max=dateISO(end);
 const now=Date.now();
 const entries=appts.map(x=>({...x,day:localDay(x.starts_at)})).filter(x=>x.day>=min&&x.day<max&&new Date(x.ends_at).getTime()>now&&x.status!=='completed'&&(!proSelect.value||x.professional_id===proSelect.value));
@@ -66,11 +88,13 @@ const title=document.createElement('div');title.className='datehead';title.textC
 if(!list.length){const none=document.createElement('p');none.className='empty';none.textContent='Sin citas registradas.';wrap.appendChild(none)}
 list.forEach(apt=>{
 const row=document.createElement('article');row.className='appointment';const info=document.createElement('div');info.className='details';
-const h=document.createElement('strong');h.textContent=clock(apt.starts_at)+' · '+(services.get(apt.service_id)||'Servicio');info.appendChild(h);
-const sub=document.createElement('p');sub.textContent=(clients.get(apt.client_id)?.name||'Cliente')+' · '+(professionals.get(apt.professional_id)||'Profesional');info.appendChild(sub);
+const h=document.createElement('strong');h.textContent=clock(apt.starts_at)+' · '+(serviceNames.get(apt.service_id)||'Servicio');info.appendChild(h);
+const sub=document.createElement('p');sub.textContent=(clients.get(apt.client_id)?.name||'Cliente')+' · '+(professionalNames.get(apt.professional_id)||'Profesional');info.appendChild(sub);
 const ph=clients.get(apt.client_id)?.phone;
 if(ph){const link=document.createElement('a');link.href='tel:'+String(ph).replace(/[^+0-9]/g,'');link.className='phone';link.textContent=ph;info.appendChild(link)}
-const actions=document.createElement('div');actions.className='actions';const selector=document.createElement('select');selector.setAttribute('aria-label','Cambiar estado de '+(clients.get(apt.client_id)?.name||'cliente'));
+const actions=document.createElement('div');actions.className='actions';
+if(apt.status==='booked'){const edit=document.createElement('button');edit.type='button';edit.className='button';edit.textContent='Reprogramar';edit.addEventListener('click',()=>editAppointment(apt));actions.appendChild(edit)}
+const selector=document.createElement('select');selector.setAttribute('aria-label','Cambiar estado de '+(clients.get(apt.client_id)?.name||'cliente'));
 Object.entries(stateLabels).forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;selector.appendChild(option)});selector.value=apt.status;
 selector.addEventListener('change',async()=>{
 const previous=apt.status;selector.disabled=true;showMsg('Guardando cambio…');
@@ -93,6 +117,93 @@ else{const days=[...new Set(entries.map(x=>x.day))].sort();if(days.length)days.f
 showMsg('');
 }catch(e){if(id===loadId)showMsg('No fue posible cargar las citas: '+e.message);console.error(e)}
 }
+
+function setOptions(id,values,label){
+const el=$(id);el.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent=label;el.appendChild(empty);
+(values||[]).forEach(v=>{const opt=document.createElement('option');opt.value=v.id;opt.textContent=v.name;el.appendChild(opt)});
+}
+async function loadManagement(){
+const org=$('org').value;
+const [sr,pr,ar]=await Promise.all([
+db.from('services').select('id,name,duration_minutes').eq('organization_id',org).eq('active',true).order('name'),
+db.from('professionals').select('id,name').eq('organization_id',org).eq('active',true).order('name'),
+db.from('professional_services').select('professional_id,service_id').eq('organization_id',org)]);
+if(sr.error||pr.error||ar.error){$('manualFeedback').textContent='No se pudieron cargar servicios o profesionales.';return}
+managementServices=sr.data||[];managementPros=pr.data||[];managementAssignments=ar.data||[];
+setOptions('manualService',managementServices,'Selecciona el servicio');setOptions('manualProfessional',[],'Selecciona un servicio');
+setOptions('blockProfessional',managementPros,'Selecciona el profesional');
+$('manualDate').min=dateISO(new Date());$('manualDate').max=dateISO(moveDays(new Date(),60));$('blockDate').min=dateISO(new Date());
+await loadBlocks();
+}
+function resetManual(){
+editingId=null;$('manualForm').reset();$('manualTitle').textContent='Nueva cita manual';
+$('manualCustomer').hidden=false;$('manualSave').textContent='Guardar cita';$('manualCancel').hidden=true;$('manualFeedback').textContent='';
+setOptions('manualProfessional',[],'Selecciona un servicio');setOptions('manualTime',[],'Selecciona fecha y profesional');
+}
+$('manualService').addEventListener('change',()=>{
+const id=$('manualService').value,eligible=managementPros.filter(p=>managementAssignments.some(a=>a.service_id===id&&a.professional_id===p.id));
+setOptions('manualProfessional',eligible,'Selecciona profesional');setOptions('manualTime',[],'Selecciona fecha y profesional');
+});
+async function loadManualHours(){
+const service=$('manualService').value,pro=$('manualProfessional').value,date=$('manualDate').value;
+if(!service||!pro||!date){setOptions('manualTime',[],'Selecciona fecha y profesional');return}
+const org=$('org').value,slug=orgs.find(x=>x.organization_id===org)?.organizations?.slug;
+setOptions('manualTime',[],'Consultando horas…');
+const {data,error}=await db.rpc('get_public_available_slots',{p_slug:slug,p_service_id:service,p_professional_id:pro,p_date:date});
+if(error){$('manualFeedback').textContent=error.message;setOptions('manualTime',[],'Error al cargar');return}
+setOptions('manualTime',(data||[]).map(v=>({id:v,name:v})),'Selecciona una hora');
+}
+$('manualProfessional').addEventListener('change',loadManualHours);$('manualDate').addEventListener('change',loadManualHours);
+$('manualCancel').addEventListener('click',resetManual);
+function editAppointment(apt){
+editingId=apt.id;$('manualTitle').textContent='Reprogramar cita';
+$('manualService').value=apt.service_id;$('manualService').dispatchEvent(new Event('change'));
+$('manualProfessional').value=apt.professional_id;$('manualDate').value=apt.day;
+$('manualCustomer').hidden=true;$('manualSave').textContent='Guardar nueva fecha';
+$('manualCancel').hidden=false;$('manualFeedback').textContent='Elige una nueva fecha y hora.';loadManualHours();
+$('manualForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('manualForm').addEventListener('submit',async e=>{
+e.preventDefault();const button=$('manualSave');button.disabled=true;$('manualFeedback').textContent='Guardando…';
+try{
+const {error}=await db.rpc('admin_save_appointment',{
+p_org_id:$('org').value,p_service_id:$('manualService').value,p_professional_id:$('manualProfessional').value,
+p_date:$('manualDate').value,p_time:$('manualTime').value,
+p_customer_name:editingId?null:$('manualName').value.trim(),p_customer_phone:editingId?null:$('manualPhone').value.trim(),
+p_appointment_id:editingId
+});
+if(error)throw error;resetManual();$('manualFeedback').textContent='Cita guardada correctamente.';await render();
+}catch(err){$('manualFeedback').textContent=err.message||'No se pudo guardar la cita.'}
+finally{button.disabled=false}
+});
+$('blockForm').addEventListener('submit',async e=>{
+e.preventDefault();const button=$('blockSave');button.disabled=true;$('blockFeedback').textContent='Guardando bloqueo…';
+try{
+const {error}=await db.rpc('admin_block_time',{
+p_org_id:$('org').value,p_professional_id:$('blockProfessional').value,
+p_date:$('blockDate').value,p_start:$('blockStart').value,p_end:$('blockEnd').value,
+p_reason:$('blockReason').value.trim()
+});
+if(error)throw error;$('blockForm').reset();$('blockFeedback').textContent='Bloqueo guardado. Ya no se ofrecerán esas horas.';await loadBlocks();await render();
+}catch(err){$('blockFeedback').textContent=err.message||'No se pudo guardar el bloqueo.'}
+finally{button.disabled=false}
+});
+async function loadBlocks(){
+const {data,error}=await db.from('schedule_blocks').select('id,professional_id,starts_at,ends_at,reason')
+.eq('organization_id',$('org').value).gt('ends_at',new Date().toISOString()).order('starts_at').limit(100);
+const list=$('blockList');list.replaceChildren();
+if(error){$('blockFeedback').textContent=error.message;return}
+if(!data?.length){const msg=document.createElement('p');msg.textContent='Sin bloqueos próximos.';list.appendChild(msg);return}
+data.forEach(b=>{
+const item=document.createElement('div');item.className='block-entry';const label=document.createElement('span');
+label.textContent=(managementPros.find(p=>p.id===b.professional_id)?.name||'Profesional')+' · '+localDay(b.starts_at)+' '+clock(b.starts_at)+'–'+clock(b.ends_at)+(b.reason?' · '+b.reason:'');
+const remove=document.createElement('button');remove.type='button';remove.className='button';remove.textContent='Quitar';
+remove.addEventListener('click',async()=>{remove.disabled=true;
+const {error}=await db.from('schedule_blocks').delete().eq('organization_id',$('org').value).eq('id',b.id);
+if(error){$('blockFeedback').textContent=error.message;remove.disabled=false}else{$('blockFeedback').textContent='Bloqueo retirado.';loadBlocks()}
+});item.append(label,remove);list.appendChild(item);
+});
+}
 if(!window.supabase?.createClient){$('loginNotice').textContent='No se pudo iniciar Supabase.';return}
 db=window.supabase.createClient('https://fwwhjghxuuguipcnpdlf.supabase.co','sb_publishable_efRDEjJbksK7yXJM0WGMlA_ehsj24dC');
 const {data:{user},error:authError}=await db.auth.getUser();
@@ -102,10 +213,10 @@ if(memberError){$('loginNotice').textContent='No se pudieron comprobar tus permi
 orgs=members||[];if(!orgs.length){$('loginNotice').textContent='Tu cuenta no administra ningún negocio.';return}
 orgs.forEach(m=>{const option=document.createElement('option');option.value=m.organization_id;option.textContent=m.organizations?.name||'Negocio';$('org').appendChild(option)});
 $('loginNotice').hidden=true;$('agenda').hidden=false;
-$('org').addEventListener('change',render);$('professional').addEventListener('change',render);$('view').addEventListener('change',render);
+$('org').addEventListener('change',async()=>{resetManual();await loadManagement();render()});$('professional').addEventListener('change',render);$('view').addEventListener('change',render);
 $('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
 $('today').addEventListener('click',()=>{cursor=new Date();render()});$('reload').addEventListener('click',render);
-await render();
+await loadManagement();await render();
 // Actualiza la agenda periódicamente para retirar citas cuyo horario ya finalizó.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 setInterval(()=>{if(!document.hidden)render()},60000);
