@@ -1,0 +1,107 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1b2456"><title>Mi agenda profesional | Doulos Agenda</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1b2456;--blue:#156ee8;--muted:#67768f;--line:#e0e7f1}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fc;color:#273553;font:14px "DM Sans",Arial,sans-serif}header{background:var(--navy);color:white;padding:20px max(20px,calc((100% - 950px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px}header strong{font-size:18px}header a{color:white;text-decoration:none;font-size:13px;font-weight:700}
+main{max-width:950px;margin:28px auto;padding:0 16px 60px}.paper{background:white;border:1px solid var(--line);padding:clamp(20px,4vw,32px);border-radius:21px;box-shadow:0 12px 33px #172c4a0c;margin-bottom:18px}
+h1{font:600 clamp(29px,5vw,39px) "Playfair Display",Georgia,serif;margin:0 0 10px;color:var(--navy)}h2{font:600 22px "Playfair Display",Georgia,serif;color:var(--navy);margin:0 0 12px}
+p{line-height:1.6;color:var(--muted)}label{display:block;font-weight:700;margin:15px 0 7px;color:#334464}input{font:inherit;border:1px solid #ccd8ea;border-radius:10px;padding:13px;width:100%;color:#1b2456}button{border:0;background:var(--navy);border-radius:11px;padding:13px 20px;color:white;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.55}button.secondary{background:#e9f0fb;color:var(--navy)}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}.actions button{margin:0}.small{font-size:12px}.alert{min-height:20px;font-size:13px;color:#a33141;margin-top:12px}.ok{color:#15704e}.tabs{display:flex;gap:8px;margin-bottom:15px;flex-wrap:wrap}.tabs button{flex:1;min-width:140px}.entry{border:1px solid var(--line);border-radius:15px;padding:18px 20px;margin:11px 0;background:#fcfdff}.entry .time{font-size:18px;font-weight:700;color:var(--navy)}.entry strong{display:block;margin-top:8px}.meta{color:var(--muted);font-size:13px;margin-top:6px}.pill{border-radius:100px;background:#e9f2fd;color:#2764a4;font-size:11px;padding:5px 10px;display:inline-block;margin-top:7px}.empty{border:1px dashed #d1deed;border-radius:13px;padding:20px;color:var(--muted)}.profile{font-size:13px;font-weight:700;color:var(--blue)}[hidden]{display:none!important}
+</style></head><body>
+<header><strong>Doulos Agenda · Mi agenda</strong><a href="./">Inicio</a></header>
+<main>
+<section class="paper" id="loginPanel"><h1>Ingresa a tu agenda</h1><p>Accede con tu cuenta para ver únicamente las citas que te asignaron en tu negocio.</p>
+<div id="invitationIntro" hidden><p><strong>Recibiste una invitación profesional.</strong> Inicia sesión con el correo al que fue enviada. Si todavía no tienes cuenta, regístrate aquí.</p></div>
+<div class="tabs"><button class="secondary" id="modeLogin" type="button">Iniciar sesión</button><button class="secondary" id="modeRegister" type="button">Crear cuenta</button></div>
+<form id="accessForm"><label>Correo electrónico<input id="email" type="email" autocomplete="email" required></label>
+<label>Contraseña<input id="password" type="password" minlength="12" autocomplete="current-password" required></label>
+<div id="confirmWrap" hidden><label>Confirma la contraseña<input id="confirmPassword" type="password" minlength="12" autocomplete="new-password"></label></div>
+<button id="accessButton" type="submit">Iniciar sesión</button>
+<p id="accessFeedback" class="alert" role="status"></p></form>
+</section>
+<section class="paper" id="workspace" hidden><div class="actions" style="justify-content:space-between;margin:0 0 12px">
+<span class="profile" id="profile">Profesional</span><button type="button" id="logout" class="secondary">Cerrar sesión</button></div>
+<h1>Mis próximas citas</h1><p>Este espacio muestra solamente las reservas asignadas a ti. El propietario administra los servicios, horarios y cambios de citas.</p>
+<div class="actions"><button type="button" id="refresh" class="secondary">Actualizar citas</button><span class="small" id="count"></span></div>
+<p class="alert" id="workspaceFeedback" role="status"></p>
+<div id="appointmentList"></div>
+</section>
+<section class="paper" id="claimPanel" hidden><h2>Activar acceso profesional</h2><p id="claimDescription">Confirma tu invitación para vincular esta cuenta con tu agenda.</p>
+<button type="button" id="claimButton">Aceptar invitación</button><p class="alert" id="claimFeedback" role="status"></p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script><script>
+(async()=>{
+'use strict';const $=id=>document.getElementById(id);
+if(!window.supabase?.createClient){$('accessFeedback').textContent='No se pudo iniciar la plataforma. Comprueba tu conexión.';return}
+const db=window.supabase.createClient('https://fwwhjghxuuguipcnpdlf.supabase.co','sb_publishable_efRDEjJbksK7yXJM0WGMlA_ehsj24dC');
+const token=new URLSearchParams(location.search).get('invitacion');
+let registerMode=false,assigned=[];
+$('invitationIntro').hidden=!token;
+function mode(value){registerMode=value;$('confirmWrap').hidden=!value;$('modeRegister').style.background=value?'#1b2456':'#e9f0fb';$('modeRegister').style.color=value?'white':'#1b2456';$('modeLogin').style.background=value?'#e9f0fb':'#1b2456';$('modeLogin').style.color=value?'#1b2456':'white';$('accessButton').textContent=value?'Crear cuenta':'Iniciar sesión';$('password').autocomplete=value?'new-password':'current-password'}
+$('modeLogin').addEventListener('click',()=>mode(false));$('modeRegister').addEventListener('click',()=>mode(true));mode(false);
+async function start(){
+const {data:{user}}=await db.auth.getUser();
+if(!user){$('loginPanel').hidden=false;$('workspace').hidden=true;$('claimPanel').hidden=true;return}
+$('loginPanel').hidden=true;
+const {data,error}=await db.rpc('my_professional_assignment');
+if(error){$('claimPanel').hidden=true;$('workspace').hidden=false;$('workspaceFeedback').textContent='No se pudieron consultar tus permisos: '+error.message;return}
+assigned=data||[];
+if(token){$('claimPanel').hidden=false;$('workspace').hidden=true;$('claimDescription').textContent='Cuenta activa: '+user.email+'. Acepta la invitación solo si este es el correo al que el propietario la envió.';return}
+$('claimPanel').hidden=true;
+$('workspace').hidden=false;
+if(!assigned.length){$('profile').textContent='Sin vinculación profesional';$('appointmentList').replaceChildren();$('workspaceFeedback').textContent='Esta cuenta todavía no tiene una agenda profesional asignada. Solicita al propietario un enlace de invitación.';return}
+$('workspaceFeedback').textContent='';$('profile').textContent=assigned.map(x=>x.professional_name+' · '+x.business_name).join(' / ');
+await refreshAppointments();
+}
+$('accessForm').addEventListener('submit',async e=>{
+e.preventDefault();const btn=$('accessButton');btn.disabled=true;$('accessFeedback').textContent='';
+const email=$('email').value.trim(),password=$('password').value;
+try{
+if(registerMode){
+if(password.length<12||password!==$('confirmPassword').value)throw Error('Las contraseñas deben coincidir y tener mínimo 12 caracteres.');
+const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname+location.search}});
+if(error)throw error;
+if(!data.session){$('accessFeedback').textContent='Te enviamos un correo de verificación. Confírmalo antes de entrar a tu agenda.';return}
+}else{
+const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+}
+$('password').value='';$('confirmPassword').value='';await start();
+}catch(e){$('accessFeedback').textContent=e.message||'No se pudo iniciar sesión.'}
+finally{btn.disabled=false}
+});
+$('claimButton').addEventListener('click',async()=>{
+$('claimButton').disabled=true;$('claimFeedback').textContent='Vinculando cuenta…';
+try{const {error}=await db.rpc('claim_professional_invite',{p_token:token});if(error)throw error;
+history.replaceState({},'',location.pathname);$('claimFeedback').textContent='Acceso activado correctamente.';await start();
+}catch(e){$('claimFeedback').textContent=e.message||'No se pudo aceptar la invitación.'}
+finally{$('claimButton').disabled=false}
+});
+$('logout').addEventListener('click',async()=>{await db.auth.signOut();$('appointmentList').replaceChildren();await start()});
+$('refresh').addEventListener('click',refreshAppointments);
+async function refreshAppointments(){
+const list=$('appointmentList');list.replaceChildren();
+const now=new Date().toISOString();
+const requests=assigned.map(x=>db.from('appointments').select('id,organization_id,professional_id,client_id,service_id,starts_at,ends_at,status')
+.eq('organization_id',x.organization_id).eq('professional_id',x.professional_id).eq('status','booked').gt('ends_at',now).order('starts_at').limit(200));
+const results=await Promise.all(requests);
+const failure=results.find(r=>r.error);if(failure){$('workspaceFeedback').textContent='No se pudieron consultar las citas: '+failure.error.message;return}
+const bookings=results.flatMap(r=>r.data||[]).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
+$('count').textContent=bookings.length+' citas próximas';
+if(!bookings.length){const e=document.createElement('div');e.className='empty';e.textContent='No tienes citas próximas.';list.appendChild(e);return}
+const clientIds=[...new Set(bookings.map(b=>b.client_id))],serviceIds=[...new Set(bookings.map(b=>b.service_id))];
+const orgs=[...new Set(bookings.map(b=>b.organization_id))];
+const [customers,services]=await Promise.all([db.from('clients').select('id,name,phone').in('id',clientIds),db.from('services').select('id,name').in('id',serviceIds)]);
+const names=new Map((customers.data||[]).map(x=>[x.id,x]));const serviceNames=new Map((services.data||[]).map(x=>[x.id,x.name]));
+bookings.forEach(a=>{
+const card=document.createElement('article');card.className='entry';
+const time=document.createElement('div');time.className='time';const z=assigned.find(x=>x.organization_id===a.organization_id);
+const timeFmt=new Intl.DateTimeFormat('es-CO',{dateStyle:'full',timeStyle:'short',timeZone:'America/Bogota'});
+time.textContent=timeFmt.format(new Date(a.starts_at));
+const name=document.createElement('strong');name.textContent=names.get(a.client_id)?.name||'Cliente';
+const service=document.createElement('div');service.className='meta';service.textContent=serviceNames.get(a.service_id)||'Servicio';
+const detail=document.createElement('div');detail.className='meta';detail.textContent=(z?.business_name||'Negocio')+(names.get(a.client_id)?.phone?' · '+names.get(a.client_id).phone:'');
+card.append(time,name,service,detail);list.appendChild(card)
+});
+}
+await start();
+})().catch(e=>{document.getElementById('accessFeedback').textContent='Ocurrió un error: '+e.message});
+</script></body></html>
