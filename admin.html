@@ -76,12 +76,12 @@ button:disabled{opacity:.55;cursor:wait}
 #newServiceImagePreview{display:block;width:132px;height:110px;object-fit:cover;border-radius:11px;margin-top:10px;border:1px solid #dce5f4}
 @media(max-width:650px){.service-grid{grid-template-columns:1fr}.service-item{align-items:flex-start;flex-direction:column}}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:22px}}
-</style></head><body>
-<header><div class="brand-lockup"><img class="brand-logo" src="https://fwwhjghxuuguipcnpdlf.supabase.co/storage/v1/object/public/doulos-assets/d3fb4251-ed17-4d42-88d6-00a37f66358c/logo.png" alt="Logo oficial de Doulos" width="118" height="68"><div><strong>Doulos Agenda</strong><small>ADMINISTRACIÓN PRIVADA</small></div></div><a href="./">Volver a la portada</a></header>
+.auth-nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.auth-nav a{font-weight:700;text-decoration:none}.auth-nav .register-cta{background:#fff;color:#1b2456;border-radius:11px;padding:12px 17px;white-space:nowrap}.login-register-notice{margin-top:20px;padding:15px 16px;border:1px solid #b9d2fb;background:#f1f6ff;border-radius:14px}.login-register-notice strong{color:#1b2456;display:block;margin-bottom:6px}.login-register-notice a{display:inline-block;color:#065bd1;font-weight:800;margin-top:6px}@media(max-width:550px){.auth-nav{gap:7px}.auth-nav a{font-size:12px}.auth-nav .register-cta{padding:9px 11px}header .brand-logo{max-width:24vw}}</style></head><body>
+<header><div class="brand-lockup"><img class="brand-logo" src="https://fwwhjghxuuguipcnpdlf.supabase.co/storage/v1/object/public/doulos-assets/d3fb4251-ed17-4d42-88d6-00a37f66358c/logo.png" alt="Logo oficial de Doulos" width="118" height="68"><div><strong>Doulos Agenda</strong><small>ADMINISTRACIÓN PRIVADA</small></div></div><nav class="auth-nav" aria-label="Cuenta"><a href="./">Inicio</a><a href="./registro.html?v=4" class="register-cta">Regístrate</a></nav></header>
 <main>
 <section class="panel" id="loginSection">
 <h1>Accede a tu negocio</h1><p>Ingresa con el correo y la contraseña asignados a tu cuenta de Doulos Agenda.</p>
-<p class="small">¿Todavía no tienes cuenta? <a href="./registro.html" style="font-weight:800;color:#006eed">Registra tu negocio gratis</a></p>
+<div class="login-register-notice"><strong>¿Es tu primera vez en Doulos?</strong><span>Crea tu cuenta y registra tu negocio para personalizar la agenda.</span><br><a href="./registro.html?v=4">Crear mi cuenta y registrar mi negocio →</a></div>
 <form id="loginForm">
 <label>Correo electrónico<input type="email" id="email" autocomplete="username" required></label>
 <label>Contraseña<input type="password" id="password" autocomplete="current-password" required></label>
@@ -112,7 +112,7 @@ button:disabled{opacity:.55;cursor:wait}
 <p>Estos cambios se guardan en el negocio que administras. Otros negocios no podrán modificarlos con tu sesión.</p>
 <label>Negocio que administras<select id="orgSelect"></select></label>
 <p><a id="publicPageLink" href="./negocio.html" target="_blank" rel="noopener noreferrer" style="color:#006ced;font-weight:700">Ver página pública de mi negocio ↗</a></p>
-<p><a href="./agenda.html" style="display:inline-block;padding:14px 19px;border-radius:12px;background:#1B2456;color:white;text-decoration:none;font-weight:700">📅 Abrir calendario de reservas</a></p>
+<p><a href="./agenda.html" style="display:inline-block;padding:14px 19px;border-radius:12px;background:#1B2456;color:white;text-decoration:none;font-weight:700">📅 Abrir calendario de reservas</a></p><p class="small">¿Quieres registrar otra empresa con una cuenta nueva? <a href="./registro.html?v=4" style="font-weight:800;color:#065bd1">Ir a Regístrate →</a></p>
 
 <form id="settingsForm" class="hidden">
 <div class="grid">
