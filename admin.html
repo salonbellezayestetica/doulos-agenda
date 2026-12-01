@@ -76,7 +76,8 @@ button:disabled{opacity:.55;cursor:wait}
 #newServiceImagePreview{display:block;width:132px;height:110px;object-fit:cover;border-radius:11px;margin-top:10px;border:1px solid #dce5f4}
 @media(max-width:650px){.service-grid{grid-template-columns:1fr}.service-item{align-items:flex-start;flex-direction:column}}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:22px}}
-.auth-nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.auth-nav a{font-weight:700;text-decoration:none}.auth-nav .register-cta{background:#fff;color:#1b2456;border-radius:11px;padding:12px 17px;white-space:nowrap}.login-register-notice{margin-top:20px;padding:15px 16px;border:1px solid #b9d2fb;background:#f1f6ff;border-radius:14px}.login-register-notice strong{color:#1b2456;display:block;margin-bottom:6px}.login-register-notice a{display:inline-block;color:#065bd1;font-weight:800;margin-top:6px}@media(max-width:550px){.auth-nav{gap:7px}.auth-nav a{font-size:12px}.auth-nav .register-cta{padding:9px 11px}header .brand-logo{max-width:24vw}}</style></head><body>
+.auth-nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.auth-nav a{font-weight:700;text-decoration:none}.auth-nav .register-cta{background:#fff;color:#1b2456;border-radius:11px;padding:12px 17px;white-space:nowrap}.login-register-notice{margin-top:20px;padding:15px 16px;border:1px solid #b9d2fb;background:#f1f6ff;border-radius:14px}.login-register-notice strong{color:#1b2456;display:block;margin-bottom:6px}.login-register-notice a{display:inline-block;color:#065bd1;font-weight:800;margin-top:6px}@media(max-width:550px){.auth-nav{gap:7px}.auth-nav a{font-size:12px}.auth-nav .register-cta{padding:9px 11px}header .brand-logo{max-width:24vw}}.reminder-panel{margin:20px 0;padding:20px;border:1px solid #d5e5fc;border-radius:15px;background:#f6faff}.reminder-panel h2{font-size:20px;margin:0 0 6px}.reminder-panel p{font-size:12px;margin:4px 0 12px}.reminder-item{display:flex;align-items:start;gap:12px;padding:12px;background:white;border:1px solid #e0e8f4;border-radius:11px;margin:9px 0}.reminder-dot{font-size:18px}.reminder-item strong{display:block;color:#1b2456;font-size:13px}.reminder-item small{display:block;color:#66748a;line-height:1.6;margin-top:4px}
+</style></head><body>
 <header><div class="brand-lockup"><img class="brand-logo" src="https://fwwhjghxuuguipcnpdlf.supabase.co/storage/v1/object/public/doulos-assets/d3fb4251-ed17-4d42-88d6-00a37f66358c/logo.png" alt="Logo oficial de Doulos" width="118" height="68"><div><strong>Doulos Agenda</strong><small>ADMINISTRACIÓN PRIVADA</small></div></div><nav class="auth-nav" aria-label="Cuenta"><a href="./">Inicio</a><a href="./registro.html?v=4" class="register-cta">Regístrate</a></nav></header>
 <main>
 <section class="panel" id="loginSection">
@@ -114,6 +115,13 @@ button:disabled{opacity:.55;cursor:wait}
 <p><a id="publicPageLink" href="./negocio.html" target="_blank" rel="noopener noreferrer" style="color:#006ced;font-weight:700">Ver página pública de mi negocio ↗</a></p>
 <p><a href="./agenda.html" style="display:inline-block;padding:14px 19px;border-radius:12px;background:#1B2456;color:white;text-decoration:none;font-weight:700">📅 Abrir calendario de reservas</a></p><p class="small">¿Quieres registrar otra empresa con una cuenta nueva? <a href="./registro.html?v=4" style="font-weight:800;color:#065bd1">Ir a Regístrate →</a></p>
 
+<section class="reminder-panel" id="reminderPanel" hidden aria-label="Avisos de citas próximas">
+<h2>🔔 Recordatorios de citas</h2>
+<p>Citas que comienzan en las próximas 24 horas. Los avisos aparecen aquí automáticamente mientras tengas el panel abierto. El envío por correo y WhatsApp aún no está activado.</p>
+<div id="reminderItems" aria-live="polite"></div>
+<button type="button" class="secondary" id="reminderRefresh" style="margin-top:8px">Actualizar recordatorios</button>
+<p id="reminderFeedback" class="small" role="status"></p>
+</section>
 <form id="settingsForm" class="hidden">
 <div class="grid">
 <label>Nombre del negocio<input id="businessName" maxlength="120" required></label>
@@ -503,15 +511,38 @@ function sync(){open.disabled=cb.checked;close.disabled=cb.checked}cb.addEventLi
 row.append(dayLabel,labelOpen,labelClose,labelClosed);box.appendChild(row);
 })
 }
+async function loadReminders(){
+if(!currentId||!client||$('reminderPanel').hidden)return;
+const orgId=currentId,box=$('reminderItems');box.replaceChildren();
+$('reminderFeedback').textContent='Consultando próximas citas…';
+const {data,error}=await client.rpc('my_upcoming_appointment_reminders');
+if(orgId!==currentId)return;
+if(error){$('reminderFeedback').textContent='No se pudieron cargar los avisos: '+error.message;return}
+const reminders=(data||[]).filter(a=>a.organization_id===orgId);
+if(!reminders.length){const empty=document.createElement('p');empty.textContent='No hay citas programadas en las próximas 24 horas.';box.appendChild(empty)}
+reminders.forEach(a=>{
+const item=document.createElement('div');item.className='reminder-item';
+const symbol=document.createElement('span');symbol.className='reminder-dot';symbol.textContent=a.minutes_until<=120?'⏰':'📅';
+const content=document.createElement('div');
+const title=document.createElement('strong');title.textContent=a.reminder_stage+' · '+a.client_name;
+const details=document.createElement('small');
+details.textContent=a.service_name+' · '+a.professional_name+' · '+new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',dateStyle:'medium',timeStyle:'short'}).format(new Date(a.starts_at));
+content.append(title,details);item.append(symbol,content);box.appendChild(item)
+});
+$('reminderFeedback').textContent=reminders.length+' aviso(s) activos. Solo se muestran dentro de Doulos.';
+}
+$('reminderRefresh').addEventListener('click',loadReminders);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('reminderPanel').hidden)loadReminders()});
+setInterval(()=>{if(!document.hidden&&!$('reminderPanel').hidden)loadReminders()},60000);
 async function loadSettings(){
-form.classList.add('hidden');$('servicesPanel').hidden=true;$('professionalsPanel').hidden=true;$('hoursPanel').hidden=true;$('professionalInviteResult').hidden=true;status('adminMessage','');status('saveMessage','');
+form.classList.add('hidden');$('servicesPanel').hidden=true;$('professionalsPanel').hidden=true;$('hoursPanel').hidden=true;$('reminderPanel').hidden=true;$('professionalInviteResult').hidden=true;status('adminMessage','');status('saveMessage','');
 currentId=$('orgSelect').value;
 $('publicPageLink').href='./negocio.html?negocio='+encodeURIComponent((owned.find(o=>o.organization_id===currentId)?.organizations?.slug)||'');
 if(!owned.some(o=>o.organization_id===currentId))return status('adminMessage','No tienes permisos de administración sobre ese negocio.');
 const {data,error}=await client.from('business_settings').select('business_name,contact_email,contact_phone,timezone,primary_color,secondary_color,logo_url,cover_image_url').eq('organization_id',currentId).maybeSingle();
 if(error)return status('adminMessage','No se pudieron cargar los ajustes: '+error.message);
 if(!data)return status('adminMessage','Este negocio aún no tiene una configuración inicial. Contacta al soporte.');
-fill(data);form.classList.remove('hidden');$('servicesPanel').hidden=false;$('professionalsPanel').hidden=false;$('hoursPanel').hidden=false;await Promise.all([loadServices(),loadProfessionals(),loadHours()]);
+fill(data);form.classList.remove('hidden');$('reminderPanel').hidden=false;loadReminders();$('servicesPanel').hidden=false;$('professionalsPanel').hidden=false;$('hoursPanel').hidden=false;await Promise.all([loadServices(),loadProfessionals(),loadHours()]);
 }
 async function loadAdmin(){
 status('adminMessage','Cargando negocios…');
@@ -667,7 +698,7 @@ $('coverFile').addEventListener('change',()=>{const file=$('coverFile').files?.[
 $('coverUrl').addEventListener('input',()=>{const url=val('coverUrl');const preview=$('coverPreview');preview.hidden=!url;if(url)preview.src=url;$('coverPreviewHint').hidden=!!url});
 $('logoFile').addEventListener('change',()=>{const file=$('logoFile').files?.[0];if(!file)return;const preview=$('logoPreview');preview.src=URL.createObjectURL(file);preview.hidden=false;$('logoPreviewHint').hidden=true;status('paletteMessage','Imagen seleccionada. Haz clic en “Subir logo” para guardarla en tu negocio.')});
 $('logoUrl').addEventListener('input',()=>{const img=$('logoPreview');img.hidden=true;img.removeAttribute('src');$('logoPreviewHint').hidden=false;$('paletteList').replaceChildren();status('paletteMessage','')});
-$('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();owned=[];currentId=null;form.classList.add('hidden');showLogged(false)});
+$('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();owned=[];currentId=null;form.classList.add('hidden');$('reminderPanel').hidden=true;showLogged(false)});
 form.addEventListener('submit',async e=>{
 e.preventDefault();status('saveMessage','');
 if(!owned.some(o=>o.organization_id===currentId))return status('saveMessage','Acceso no autorizado.');
