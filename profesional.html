@@ -7,7 +7,7 @@ main{max-width:950px;margin:28px auto;padding:0 16px 60px}.paper{background:whit
 h1{font:600 clamp(29px,5vw,39px) "Playfair Display",Georgia,serif;margin:0 0 10px;color:var(--navy)}h2{font:600 22px "Playfair Display",Georgia,serif;color:var(--navy);margin:0 0 12px}
 p{line-height:1.6;color:var(--muted)}label{display:block;font-weight:700;margin:15px 0 7px;color:#334464}input{font:inherit;border:1px solid #ccd8ea;border-radius:10px;padding:13px;width:100%;color:#1b2456}button{border:0;background:var(--navy);border-radius:11px;padding:13px 20px;color:white;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.55}button.secondary{background:#e9f0fb;color:var(--navy)}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}.actions button{margin:0}.small{font-size:12px}.alert{min-height:20px;font-size:13px;color:#a33141;margin-top:12px}.ok{color:#15704e}.tabs{display:flex;gap:8px;margin-bottom:15px;flex-wrap:wrap}.tabs button{flex:1;min-width:140px}.entry{border:1px solid var(--line);border-radius:15px;padding:18px 20px;margin:11px 0;background:#fcfdff}.entry .time{font-size:18px;font-weight:700;color:var(--navy)}.entry strong{display:block;margin-top:8px}.meta{color:var(--muted);font-size:13px;margin-top:6px}.pill{border-radius:100px;background:#e9f2fd;color:#2764a4;font-size:11px;padding:5px 10px;display:inline-block;margin-top:7px}.empty{border:1px dashed #d1deed;border-radius:13px;padding:20px;color:var(--muted)}.profile{font-size:13px;font-weight:700;color:var(--blue)}[hidden]{display:none!important}
 .reminders{margin:18px 0;padding:17px;border-radius:14px;border:1px solid #cfe0fa;background:#f5f9ff}.reminders h2{font-size:20px;margin-bottom:8px}.reminder-card{background:#fff;border:1px solid #deebf9;border-radius:10px;padding:13px;margin-top:9px}.reminder-card strong{display:block;color:#1b2456}.reminder-card small{display:block;margin-top:5px;color:#5d6d84;line-height:1.6}
-</style></head><body>
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"></head><body>
 <header><strong>Doulos Agenda · Mi agenda</strong><a href="./">Inicio</a></header>
 <main>
 <section class="paper" id="loginPanel"><h1>Ingresa a tu agenda</h1><p>Accede con tu cuenta para ver únicamente las citas que te asignaron en tu negocio.</p>
@@ -123,4 +123,4 @@ card.append(time,name,service,detail);list.appendChild(card)
 }
 await start();
 })().catch(e=>{document.getElementById('accessFeedback').textContent='Ocurrió un error: '+e.message});
-</script></body></html>
+</script><script>if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Doulos: registro de aplicación no disponible',e));}</script></body></html>
