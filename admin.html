@@ -213,7 +213,7 @@ let client, owned=[], currentId=null, inRecovery=false;
 function recoveryMode(){inRecovery=true;$('loginSection').classList.add('hidden');$('adminSection').classList.add('hidden');$('recoverySection').classList.remove('hidden')}
 function leaveRecovery(){$('recoverySection').classList.add('hidden');inRecovery=false}
 function status(id,message,ok){const el=$(id);el.textContent=message||'';el.classList.toggle('good',!!ok)}
-function showLogged(logged){if(inRecovery)return;$('loginSection').classList.toggle('hidden',logged);$('adminSection').classList.toggle('hidden',!logged)}
+function showLogged(logged){if(inRecovery)return;$('loginSection').classList.toggle('hidden',logged);$('adminSection').classList.toggle('hidden',!logged);if(!logged)$('newBusinessSection').classList.add('hidden')}
 function val(id){return $(id).value.trim()}
 function hex(r,g,b){return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('').toUpperCase()}
 function adjust(hexColor,amount){const n=parseInt(hexColor.slice(1),16);return hex((n>>16)+amount,(n>>8&255)+amount,(n&255)+amount)}
