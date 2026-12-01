@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b2456"><title>Registra tu negocio | Doulos Agenda</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1b2456;--blue:#176fe7;--muted:#65748b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#253354;background:radial-gradient(circle at 20% 0%,#e8effe,transparent 35%),linear-gradient(135deg,#f6f8fc,#fff);font:14px "DM Sans",sans-serif}
+header{background:var(--navy);color:white;padding:18px max(19px,calc((100% - 960px)/2));display:flex;justify-content:space-between;align-items:center;gap:20px}
+header strong{font-size:18px}header a{color:white;text-decoration:none;font-weight:700;font-size:13px}
+main{max-width:590px;padding:30px 17px 65px;margin:auto}
+.paper{background:#fff;border:1px solid #e3eaf5;border-radius:23px;padding:clamp(22px,5vw,41px);box-shadow:0 18px 45px #16275c12}
+.eyebrow{text-transform:uppercase;letter-spacing:.2em;color:var(--blue);font-size:11px;font-weight:700}
+h1{font:600 clamp(30px,6vw,40px) "Playfair Display",Georgia,serif;color:var(--navy);line-height:1.17;margin:12px 0}
+p{color:var(--muted);line-height:1.65}
+label{display:block;color:#28395b;font-weight:700;margin:18px 0 7px}
+input{width:100%;height:49px;border:1px solid #d2dced;border-radius:11px;padding:12px 15px;font:inherit;color:#1b2456}
+input:focus{outline:3px solid #a4c8fc;outline-offset:2px}
+button{cursor:pointer;font:inherit;font-weight:700;background:var(--navy);border:0;border-radius:12px;color:white;padding:15px 19px;margin-top:24px;width:100%}
+button:disabled{opacity:.6;cursor:wait}
+.small{font-size:12px;line-height:1.6}.hint{font-size:12px;color:#77859a;margin-top:7px}.alert{color:#a7303b;font-size:13px;min-height:22px;margin-top:14px}
+.success{border:1px solid #bce4d5;background:#f0faf6;padding:16px;border-radius:12px;color:#1f674b;margin-top:17px;line-height:1.6}
+.footer{text-align:center;margin:22px auto;font-size:13px}a{color:#1468d9;font-weight:700}
+[hidden]{display:none!important}
+</style></head><body>
+<header><strong>Doulos Agenda</strong><a href="./admin.html">Iniciar sesión</a></header>
+<main><section class="paper">
+<p class="eyebrow">COMIENZA CON DOULOS</p><h1>Crea tu negocio</h1>
+<p>Registra tu cuenta y configura una agenda premium con los servicios, profesionales y colores de tu empresa.</p>
+<div id="signupStage">
+<form id="registerForm">
+<label for="businessName">Nombre de tu negocio</label><input id="businessName" required minlength="3" maxlength="100" autocomplete="organization" placeholder="Ej. Mi Centro de Bienestar">
+<label for="businessSlug">Enlace personalizado</label><input id="businessSlug" required minlength="4" maxlength="55" inputmode="url" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="mi-centro-de-bienestar">
+<p class="hint" id="slugHint">Los clientes encontrarán tu agenda utilizando este enlace.</p>
+<label for="email">Tu correo electrónico</label><input id="email" required type="email" autocomplete="email" maxlength="254" placeholder="tuempresa@correo.com">
+<label for="password">Crea una contraseña</label><input id="password" required type="password" minlength="12" autocomplete="new-password" placeholder="Mínimo 12 caracteres">
+<label for="confirmPassword">Repite la contraseña</label><input id="confirmPassword" required type="password" minlength="12" autocomplete="new-password">
+<button type="submit" id="registerButton">Crear mi cuenta y negocio</button>
+<p id="registerFeedback" class="alert" role="status"></p>
+</form></div>
+<div id="verifyStage" hidden class="success"><strong>Confirma tu correo electrónico</strong>
+<p>Te enviamos un enlace de verificación. Ábrelo para activar tu cuenta y luego vuelve a esta página. Tu negocio se creará después de iniciar sesión, para evitar registros incompletos.</p>
+<button type="button" id="continueButton">Ya confirmé mi correo</button>
+</div>
+<div id="readyStage" hidden class="success"><strong>¡Tu negocio está creado!</strong><p id="readyMessage"></p><a id="readyLink" href="./admin.html">Ir a personalizar mi negocio →</a></div>
+<p class="small">Al registrarte, aceptas que el negocio administrará los datos de sus citas de forma responsable. Esta versión aún está en pruebas y no incluye cobros automáticos.</p>
+</section><p class="footer">¿Ya tienes una cuenta? <a href="./admin.html">Inicia sesión aquí</a></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<script>
+(async()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+if(!window.supabase?.createClient){$('registerFeedback').textContent='No pudimos iniciar el registro. Actualiza la página.';return}
+const client=window.supabase.createClient('https://fwwhjghxuuguipcnpdlf.supabase.co','sb_publishable_efRDEjJbksK7yXJM0WGMlA_ehsj24dC');
+let busy=false;
+const storageKey='doulos_pending_business_v1';
+const normalize=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,55);
+let customized=false;
+$('businessName').addEventListener('input',()=>{if(!customized)$('businessSlug').value=normalize($('businessName').value)});
+$('businessSlug').addEventListener('input',()=>{customized=true;$('businessSlug').value=normalize($('businessSlug').value)});
+const msg=t=>{$('registerFeedback').textContent=t};
+function pending(){try{return JSON.parse(sessionStorage.getItem(storageKey)||'null')}catch{return null}}
+function savePending(name,slug){sessionStorage.setItem(storageKey,JSON.stringify({name,slug}))}
+function clearPending(){sessionStorage.removeItem(storageKey)}
+async function createBusiness(name,slug){
+const {data,error}=await client.rpc('create_my_doulos_business',{p_name:name,p_slug:slug});
+if(error)throw error;
+clearPending();$('signupStage').hidden=true;$('verifyStage').hidden=true;$('readyStage').hidden=false;
+$('readyMessage').textContent='Tu agenda está lista para configurar. Ahora podrás agregar tu logo, servicios, profesionales y horarios.';
+$('readyLink').href='./admin.html';
+return data;
+}
+async function checkCurrent(){
+const {data:{user}}=await client.auth.getUser();
+if(!user)return false;
+const item=pending();
+if(item?.name&&item.slug){
+ try{await createBusiness(item.name,item.slug);return true}catch(e){$('registerFeedback').textContent='Tu cuenta está activa, pero el negocio no se creó: '+e.message;$('verifyStage').hidden=true;$('signupStage').hidden=false;return true}
+}
+$('signupStage').hidden=true;$('verifyStage').hidden=true;$('readyStage').hidden=false;
+$('readyMessage').textContent='Ya iniciaste sesión. Entra a tu panel para gestionar los negocios asociados a tu cuenta.';
+return true;
+}
+$('continueButton').addEventListener('click',async()=>{
+const item=pending();
+if(!item){$('registerFeedback').textContent='Vuelve a completar el formulario para registrar tu negocio.';$('signupStage').hidden=false;$('verifyStage').hidden=true;return}
+const {data:{session}}=await client.auth.getSession();
+if(session){await checkCurrent();return}
+$('verifyStage').hidden=true;$('signupStage').hidden=false;
+msg('Confirma tu correo y luego inicia sesión en el panel. Si ya lo verificaste, vuelve aquí después de iniciar sesión.');
+});
+$('registerForm').addEventListener('submit',async e=>{
+e.preventDefault();if(busy)return;msg('');
+const name=$('businessName').value.trim(),slug=normalize($('businessSlug').value);
+const email=$('email').value.trim(),password=$('password').value;
+if(name.length<3||slug.length<4)return msg('Revisa el nombre y enlace de tu negocio.');
+if(password.length<12)return msg('Tu contraseña debe tener al menos 12 caracteres.');
+if(password!==$('confirmPassword').value)return msg('Las contraseñas no coinciden.');
+busy=true;$('registerButton').disabled=true;
+try{
+savePending(name,slug);
+const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://salonbellezayestetica.github.io/doulos-agenda/registro.html'}});
+if(error)throw error;
+if(data.session){await createBusiness(name,slug)}
+else{$('signupStage').hidden=true;$('verifyStage').hidden=false}
+}catch(err){msg('No se pudo completar el registro: '+err.message)}
+finally{busy=false;$('registerButton').disabled=false}
+});
+const item=pending();
+if(item){$('businessName').value=item.name||'';$('businessSlug').value=item.slug||''}
+await checkCurrent();
+})().catch(e=>{document.getElementById('registerFeedback').textContent='No se pudo iniciar el registro. '+e.message});
+</script></body></html>
