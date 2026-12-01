@@ -115,9 +115,10 @@ input[type=text],input[type=tel]{width:100%;height:49px;border:1px solid #d9dadd
 </div>
 <label class="field" for="customerName">Nombre completo</label><input id="customerName" type="text" autocomplete="name" maxlength="120" placeholder="Tu nombre y apellido">
 <label class="field" for="customerPhone">WhatsApp</label><input id="customerPhone" type="tel" autocomplete="tel" maxlength="30" placeholder="Número de contacto">
+<label class="field" for="customerEmail">Correo electrónico (opcional)</label><input id="customerEmail" type="email" autocomplete="email" maxlength="180" placeholder="tucorreo@ejemplo.com">
 <button class="primary bottom" type="button" id="confirm">Confirmar y agendar cita</button>
 <p id="bookingMessage" class="booking-status" role="status" aria-live="polite"></p>
-<p class="info">Al confirmar, tu nombre y número de WhatsApp se guardarán para gestionar esta cita con el negocio.</p>
+<p class="info">Al confirmar, tu nombre, WhatsApp y, si lo proporcionas, tu correo electrónico se guardarán para gestionar tu cita. Los avisos por correo aún no están habilitados.</p>
 </section>
 <section id="stepSuccess" hidden class="success-box"><div class="check" aria-hidden="true">✓</div><h2>¡Tu cita está confirmada!</h2><p id="successDetails"></p><p class="muted">El negocio ya tiene tu reserva registrada.</p><a class="primary" id="backHome" href="./negocio.html" style="display:block;text-decoration:none;margin-top:22px">Volver a la portada</a></section>
 </div>
@@ -209,13 +210,14 @@ if(typeof selectedService.image_url==='string'&&selectedService.image_url.starts
 showStep(4);
 });
 $('confirm').addEventListener('click',async()=>{
-const name=$('customerName').value.trim(),phone=$('customerPhone').value.trim(),msg=$('bookingMessage'),btn=$('confirm');
+const name=$('customerName').value.trim(),phone=$('customerPhone').value.trim(),email=$('customerEmail').value.trim(),msg=$('bookingMessage'),btn=$('confirm');
 if(!selectedService||!selectedProfessional||!selectedDate||!selectedTime){msg.textContent='Completa primero el servicio, profesional, fecha y hora.';return}
 if(name.length<2||name.length>120){msg.textContent='Escribe tu nombre completo.';return}
 if(phone.replace(/\D/g,'').length<7||phone.length>30){msg.textContent='Escribe un número de WhatsApp válido.';return}
+if(email&&(email.length>180||!$('customerEmail').checkValidity())){msg.textContent='Escribe un correo válido o déjalo vacío.';return}
 btn.disabled=true;msg.textContent='Confirmando tu cita…';
 try{
-const {data,error}=await api.rpc('book_public_appointment',{p_slug:slug,p_service_id:selectedService.id,p_professional_id:selectedProfessional.id,p_date:selectedDate,p_time:selectedTime,p_customer_name:name,p_customer_phone:phone});
+const {data,error}=await api.rpc('book_public_appointment',{p_slug:slug,p_service_id:selectedService.id,p_professional_id:selectedProfessional.id,p_date:selectedDate,p_time:selectedTime,p_customer_name:name,p_customer_phone:phone,p_customer_email:email});
 if(error)throw error;
 finished=true;for(let i=1;i<=4;i++)$('step'+i).hidden=true;
 $('stepSuccess').hidden=false;document.querySelectorAll('.progress span').forEach(el=>el.classList.add('done'));
