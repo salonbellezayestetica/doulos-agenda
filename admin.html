@@ -81,11 +81,22 @@ button:disabled{opacity:.55;cursor:wait}
 <main>
 <section class="panel" id="loginSection">
 <h1>Accede a tu negocio</h1><p>Ingresa con el correo y la contraseña asignados a tu cuenta de Doulos Agenda.</p>
+<p class="small">¿Todavía no tienes cuenta? <a href="./registro.html" style="font-weight:800;color:#006eed">Registra tu negocio gratis</a></p>
 <form id="loginForm">
 <label>Correo electrónico<input type="email" id="email" autocomplete="username" required></label>
 <label>Contraseña<input type="password" id="password" autocomplete="current-password" required></label>
 <button type="submit" id="loginButton">Iniciar sesión</button> <button class="secondary" type="button" id="forgotButton">Olvidé mi contraseña</button><p id="loginMessage" class="alert" role="status"></p>
 </form></section>
+<section class="panel hidden" id="newBusinessSection">
+<h1>Registra tu primer negocio</h1>
+<p>Ya iniciaste sesión. Crea el espacio independiente de tu empresa y después podrás personalizar sus servicios, horarios y profesionales.</p>
+<form id="newBusinessForm">
+<label>Nombre de tu negocio<input id="newBusinessName" required minlength="3" maxlength="100" placeholder="Ej. Centro de Bienestar"></label>
+<label>Enlace personalizado<input id="newBusinessSlug" required minlength="4" maxlength="55" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="centro-de-bienestar"></label>
+<button id="newBusinessButton" type="submit">Crear mi negocio</button>
+<p class="alert" id="newBusinessMessage" role="status"></p>
+</form>
+</section>
 <section class="panel hidden" id="recoverySection">
 <h1>Crea tu contraseña nueva</h1>
 <p>Establece una contraseña segura para tu cuenta de Doulos Agenda. No la compartas con nadie.</p>
@@ -480,7 +491,11 @@ if(error)return status('adminMessage','No se pudo revisar tu acceso: '+error.mes
 owned=data||[];
 const sel=$('orgSelect');sel.replaceChildren();
 owned.forEach(o=>{const option=document.createElement('option');option.value=o.organization_id;option.textContent=o.organizations?.name||'Negocio';sel.appendChild(option)});
-if(!owned.length){form.classList.add('hidden');return status('adminMessage','Tu cuenta no tiene negocios asignados como propietario o administrador.')}
+if(!owned.length){
+ form.classList.add('hidden');$('newBusinessSection').classList.remove('hidden');
+ return status('adminMessage','Tu cuenta está activa. Ahora registra tu negocio para comenzar.');
+}
+$('newBusinessSection').classList.add('hidden');
 await loadSettings();
 }
 async function start(){
@@ -518,6 +533,19 @@ finally{btn.disabled=false}
 $('loginForm').addEventListener('submit',async e=>{
 e.preventDefault();const btn=$('loginButton');btn.disabled=true;status('loginMessage','Validando acceso…');
 try{const {error}=await client.auth.signInWithPassword({email:val('email'),password:$('password').value});if(error){status('loginMessage','No se pudo iniciar sesión: '+error.message);return}$('password').value='';status('loginMessage','');await loadAdmin()}catch(e){status('loginMessage','No se pudo conectar: '+(e?.message||'Inténtalo nuevamente.'))}finally{btn.disabled=false}
+});
+function normalizeBusinessSlug(v){return v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,55)}
+let newBusinessCustomized=false;
+$('newBusinessName').addEventListener('input',()=>{if(!newBusinessCustomized)$('newBusinessSlug').value=normalizeBusinessSlug($('newBusinessName').value)});
+$('newBusinessSlug').addEventListener('input',()=>{newBusinessCustomized=true;$('newBusinessSlug').value=normalizeBusinessSlug($('newBusinessSlug').value)});
+$('newBusinessForm').addEventListener('submit',async e=>{
+e.preventDefault();const button=$('newBusinessButton');button.disabled=true;status('newBusinessMessage','Creando negocio…');
+try{
+const {error}=await client.rpc('create_my_doulos_business',{p_name:val('newBusinessName'),p_slug:normalizeBusinessSlug(val('newBusinessSlug'))});
+if(error)throw error;
+$('newBusinessForm').reset();status('newBusinessMessage','¡Negocio creado!',true);await loadAdmin();
+}catch(err){status('newBusinessMessage',err.message||'No se pudo crear el negocio.')}
+finally{button.disabled=false}
 });
 $('orgSelect').addEventListener('change',loadSettings);
 $('hoursForm').addEventListener('submit',async e=>{
