@@ -58,9 +58,9 @@ let customized=false;
 $('businessName').addEventListener('input',()=>{if(!customized)$('businessSlug').value=normalize($('businessName').value)});
 $('businessSlug').addEventListener('input',()=>{customized=true;$('businessSlug').value=normalize($('businessSlug').value)});
 const msg=t=>{$('registerFeedback').textContent=t};
-function pending(){try{return JSON.parse(sessionStorage.getItem(storageKey)||'null')}catch{return null}}
-function savePending(name,slug){sessionStorage.setItem(storageKey,JSON.stringify({name,slug}))}
-function clearPending(){sessionStorage.removeItem(storageKey)}
+function pending(){try{return JSON.parse(localStorage.getItem(storageKey)||'null')}catch{return null}}
+function savePending(name,slug){localStorage.setItem(storageKey,JSON.stringify({name,slug}))}
+function clearPending(){localStorage.removeItem(storageKey)}
 async function createBusiness(name,slug){
 const {data,error}=await client.rpc('create_my_doulos_business',{p_name:name,p_slug:slug});
 if(error)throw error;
@@ -86,7 +86,7 @@ if(!item){$('registerFeedback').textContent='Vuelve a completar el formulario pa
 const {data:{session}}=await client.auth.getSession();
 if(session){await checkCurrent();return}
 $('verifyStage').hidden=true;$('signupStage').hidden=false;
-msg('Confirma tu correo y luego inicia sesión en el panel. Si ya lo verificaste, vuelve aquí después de iniciar sesión.');
+msg('Confirma tu correo. Si el enlace no abre esta página, inicia sesión desde el panel y usa el formulario «Registra tu primer negocio».');
 });
 $('registerForm').addEventListener('submit',async e=>{
 e.preventDefault();if(busy)return;msg('');
@@ -98,7 +98,7 @@ if(password!==$('confirmPassword').value)return msg('Las contraseñas no coincid
 busy=true;$('registerButton').disabled=true;
 try{
 savePending(name,slug);
-const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://salonbellezayestetica.github.io/doulos-agenda/registro.html'}});
+const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://salonbellezayestetica.github.io/doulos-agenda/registro.html',data:{doulos_business_name:name,doulos_business_slug:slug}}});
 if(error)throw error;
 if(data.session){await createBusiness(name,slug)}
 else{$('signupStage').hidden=true;$('verifyStage').hidden=false}
