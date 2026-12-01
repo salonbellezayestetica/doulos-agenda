@@ -6,6 +6,7 @@
 main{max-width:950px;margin:28px auto;padding:0 16px 60px}.paper{background:white;border:1px solid var(--line);padding:clamp(20px,4vw,32px);border-radius:21px;box-shadow:0 12px 33px #172c4a0c;margin-bottom:18px}
 h1{font:600 clamp(29px,5vw,39px) "Playfair Display",Georgia,serif;margin:0 0 10px;color:var(--navy)}h2{font:600 22px "Playfair Display",Georgia,serif;color:var(--navy);margin:0 0 12px}
 p{line-height:1.6;color:var(--muted)}label{display:block;font-weight:700;margin:15px 0 7px;color:#334464}input{font:inherit;border:1px solid #ccd8ea;border-radius:10px;padding:13px;width:100%;color:#1b2456}button{border:0;background:var(--navy);border-radius:11px;padding:13px 20px;color:white;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.55}button.secondary{background:#e9f0fb;color:var(--navy)}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}.actions button{margin:0}.small{font-size:12px}.alert{min-height:20px;font-size:13px;color:#a33141;margin-top:12px}.ok{color:#15704e}.tabs{display:flex;gap:8px;margin-bottom:15px;flex-wrap:wrap}.tabs button{flex:1;min-width:140px}.entry{border:1px solid var(--line);border-radius:15px;padding:18px 20px;margin:11px 0;background:#fcfdff}.entry .time{font-size:18px;font-weight:700;color:var(--navy)}.entry strong{display:block;margin-top:8px}.meta{color:var(--muted);font-size:13px;margin-top:6px}.pill{border-radius:100px;background:#e9f2fd;color:#2764a4;font-size:11px;padding:5px 10px;display:inline-block;margin-top:7px}.empty{border:1px dashed #d1deed;border-radius:13px;padding:20px;color:var(--muted)}.profile{font-size:13px;font-weight:700;color:var(--blue)}[hidden]{display:none!important}
+.reminders{margin:18px 0;padding:17px;border-radius:14px;border:1px solid #cfe0fa;background:#f5f9ff}.reminders h2{font-size:20px;margin-bottom:8px}.reminder-card{background:#fff;border:1px solid #deebf9;border-radius:10px;padding:13px;margin-top:9px}.reminder-card strong{display:block;color:#1b2456}.reminder-card small{display:block;margin-top:5px;color:#5d6d84;line-height:1.6}
 </style></head><body>
 <header><strong>Doulos Agenda · Mi agenda</strong><a href="./">Inicio</a></header>
 <main>
@@ -23,7 +24,7 @@ p{line-height:1.6;color:var(--muted)}label{display:block;font-weight:700;margin:
 <h1>Mis próximas citas</h1><p>Este espacio muestra solamente las reservas asignadas a ti. El propietario administra los servicios, horarios y cambios de citas.</p>
 <div class="actions"><button type="button" id="refresh" class="secondary">Actualizar citas</button><span class="small" id="count"></span></div>
 <p class="alert" id="workspaceFeedback" role="status"></p>
-<div id="appointmentList"></div>
+<section class="reminders" aria-label="Recordatorios"><h2>🔔 Mis recordatorios</h2><p class="small">Citas que comienzan en las próximas 24 horas. Estos avisos aparecen dentro de Doulos al abrir el panel; todavía no se envían por correo ni WhatsApp.</p><div id="professionalReminderList"></div><p id="professionalReminderStatus" class="small" role="status"></p></section><div id="appointmentList"></div>
 </section>
 <section class="paper" id="claimPanel" hidden><h2>Activar acceso profesional</h2><p id="claimDescription">Confirma tu invitación para vincular esta cuenta con tu agenda.</p>
 <button type="button" id="claimButton">Aceptar invitación</button><p class="alert" id="claimFeedback" role="status"></p></section>
@@ -50,7 +51,7 @@ $('claimPanel').hidden=true;
 $('workspace').hidden=false;
 if(!assigned.length){$('profile').textContent='Sin vinculación profesional';$('appointmentList').replaceChildren();$('workspaceFeedback').textContent='Esta cuenta todavía no tiene una agenda profesional asignada. Solicita al propietario un enlace de invitación.';return}
 $('workspaceFeedback').textContent='';$('profile').textContent=assigned.map(x=>x.professional_name+' · '+x.business_name).join(' / ');
-await refreshAppointments();
+await refreshAppointments();await refreshReminders();
 }
 $('accessForm').addEventListener('submit',async e=>{
 e.preventDefault();const btn=$('accessButton');btn.disabled=true;$('accessFeedback').textContent='';
@@ -76,7 +77,25 @@ history.replaceState({},'',location.pathname);$('claimFeedback').textContent='Ac
 finally{$('claimButton').disabled=false}
 });
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();$('appointmentList').replaceChildren();await start()});
-$('refresh').addEventListener('click',refreshAppointments);
+$('refresh').addEventListener('click',async()=>{await Promise.all([refreshAppointments(),refreshReminders()])});
+async function refreshReminders(){
+const list=$('professionalReminderList');list.replaceChildren();
+if(!assigned.length)return;
+const {data,error}=await db.rpc('my_upcoming_appointment_reminders');
+if(error){$('professionalReminderStatus').textContent='No fue posible cargar los recordatorios: '+error.message;return}
+const ids=new Set(assigned.map(a=>a.organization_id+'|'+a.professional_id));
+const items=(data||[]).filter(a=>ids.has(a.organization_id+'|'+a.professional_id));
+$('professionalReminderStatus').textContent=items.length+' aviso(s) próximos.';
+if(!items.length){const p=document.createElement('p');p.textContent='No tienes citas en las próximas 24 horas.';list.appendChild(p)}
+items.forEach(a=>{
+const card=document.createElement('div');card.className='reminder-card';
+const strong=document.createElement('strong');strong.textContent=(a.minutes_until<=120?'⏰ Próxima cita':'📅 Cita de mañana')+' · '+a.client_name;
+const details=document.createElement('small');details.textContent=a.service_name+' · '+new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',dateStyle:'medium',timeStyle:'short'}).format(new Date(a.starts_at));
+card.append(strong,details);list.appendChild(card);
+});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('workspace').hidden){refreshAppointments();refreshReminders()}});
+setInterval(()=>{if(!document.hidden&&!$('workspace').hidden){refreshAppointments();refreshReminders()}},60000);
 async function refreshAppointments(){
 const list=$('appointmentList');list.replaceChildren();
 const now=new Date().toISOString();
