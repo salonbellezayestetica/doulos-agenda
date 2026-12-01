@@ -190,6 +190,13 @@ button:disabled{opacity:.55;cursor:wait}
 <p id="professionalMessage" class="alert" role="status"></p>
 </form>
 <div id="professionalList" class="service-list" aria-live="polite"></div>
+<div class="logo-tools" id="professionalInviteResult" hidden>
+<h2>Invitación para el profesional</h2>
+<p class="small">Envía este enlace solamente al correo del profesional. Caduca en 7 días y puede usarse una sola vez.</p>
+<label>Enlace de invitación<input id="professionalInviteLink" readonly></label>
+<button type="button" class="secondary" id="copyProfessionalInvite">Copiar invitación</button>
+<p id="professionalInviteFeedback" class="alert" role="status"></p>
+</div>
 </section>
 <section class="services-panel" id="hoursPanel" hidden>
 <h2>Horario de atención</h2>
@@ -366,14 +373,15 @@ async function loadProfessionals(){
 const list=$('professionalList');list.replaceChildren();status('professionalMessage','');
 const orgId=currentId;
 if(!orgId||!owned.some(o=>o.organization_id===orgId))return status('professionalMessage','No se pudo verificar el negocio.');
-const [people,services,links,professionalHours]=await Promise.all([
+const [people,services,links,professionalHours,accounts]=await Promise.all([
 client.from('professionals').select('id,name,description,active').eq('organization_id',orgId).order('created_at',{ascending:true}),
 client.from('services').select('id,name,active').eq('organization_id',orgId).eq('active',true),
 client.from('professional_services').select('professional_id,service_id').eq('organization_id',orgId),
-client.from('professional_hours').select('id,professional_id,weekday,opens_at,closes_at,is_closed').eq('organization_id',orgId)
+client.from('professional_hours').select('id,professional_id,weekday,opens_at,closes_at,is_closed').eq('organization_id',orgId),
+client.from('professional_accounts').select('professional_id').eq('organization_id',orgId)
 ]);
 const {data,error}=people;
-if(services.error||links.error||professionalHours.error)return status('professionalMessage','No se pudieron cargar los datos: '+(services.error||links.error||professionalHours.error).message);
+if(services.error||links.error||professionalHours.error||accounts.error)return status('professionalMessage','No se pudieron cargar los datos: '+(services.error||links.error||professionalHours.error||accounts.error).message);
 if(orgId!==currentId)return;
 if(error)return status('professionalMessage','No se pudieron cargar los profesionales: '+error.message);
 if(!data?.length){const empty=document.createElement('p');empty.className='small';empty.textContent='Aún no hay profesionales registrados.';list.appendChild(empty);return}
@@ -382,6 +390,30 @@ const card=document.createElement('div');card.className='professional-card'+(pro
 const info=document.createElement('div');const name=document.createElement('strong');name.textContent=pro.name;
 info.appendChild(name);if(pro.description){const d=document.createElement('small');d.textContent=pro.description;info.appendChild(d)}
 const state=document.createElement('small');state.textContent=pro.active?'Disponible para configurar':'Inactivo';info.appendChild(state);
+const accountConnected=(accounts.data||[]).some(a=>a.professional_id===pro.id);
+const access=document.createElement('small');
+access.textContent=accountConnected?'✓ Usuario vinculado a su propia agenda':'Sin usuario: el propietario administra sus citas';
+info.appendChild(access);
+if(pro.active&&!accountConnected){
+const invite=document.createElement('button');invite.type='button';invite.className='secondary';
+invite.style.margin='8px 8px 8px 0';invite.textContent='Invitar a su agenda';
+invite.addEventListener('click',async()=>{
+const email=window.prompt('Correo electrónico del profesional que recibirá el acceso:');
+if(!email)return;
+invite.disabled=true;
+try{
+const {data,error}=await client.rpc('create_professional_invite',{p_org_id:orgId,p_professional_id:pro.id,p_email:email.trim()});
+if(error)throw error;
+const link=new URL('./profesional.html',location.href);link.searchParams.set('invitacion',data);
+$('professionalInviteLink').value=link.href;
+$('professionalInviteResult').hidden=false;
+$('professionalInviteFeedback').textContent='Enlace listo. Compártelo por privado con '+email.trim()+'.';
+$('professionalInviteResult').scrollIntoView({behavior:'smooth',block:'center'});
+}catch(e){status('professionalMessage','No se pudo generar la invitación: '+e.message)}
+finally{invite.disabled=false}
+});
+info.appendChild(invite);
+}
 const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=pro.active?'Desactivar':'Activar';
 button.addEventListener('click',async()=>{
 if(orgId!==currentId)return;
@@ -472,7 +504,7 @@ row.append(dayLabel,labelOpen,labelClose,labelClosed);box.appendChild(row);
 })
 }
 async function loadSettings(){
-form.classList.add('hidden');$('servicesPanel').hidden=true;$('professionalsPanel').hidden=true;$('hoursPanel').hidden=true;status('adminMessage','');status('saveMessage','');
+form.classList.add('hidden');$('servicesPanel').hidden=true;$('professionalsPanel').hidden=true;$('hoursPanel').hidden=true;$('professionalInviteResult').hidden=true;status('adminMessage','');status('saveMessage','');
 currentId=$('orgSelect').value;
 $('publicPageLink').href='./negocio.html?negocio='+encodeURIComponent((owned.find(o=>o.organization_id===currentId)?.organizations?.slug)||'');
 if(!owned.some(o=>o.organization_id===currentId))return status('adminMessage','No tienes permisos de administración sobre ese negocio.');
@@ -546,6 +578,10 @@ if(error)throw error;
 $('newBusinessForm').reset();status('newBusinessMessage','¡Negocio creado!',true);await loadAdmin();
 }catch(err){status('newBusinessMessage',err.message||'No se pudo crear el negocio.')}
 finally{button.disabled=false}
+});
+$('copyProfessionalInvite').addEventListener('click',async()=>{
+try{await navigator.clipboard.writeText($('professionalInviteLink').value);status('professionalInviteFeedback','Enlace copiado. Compártelo por privado.',true)}
+catch{ $('professionalInviteLink').select();status('professionalInviteFeedback','Selecciona el enlace y cópialo manualmente.');}
 });
 $('orgSelect').addEventListener('change',loadSettings);
 $('hoursForm').addEventListener('submit',async e=>{
