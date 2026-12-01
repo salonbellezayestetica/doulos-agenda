@@ -208,7 +208,7 @@ if(!window.supabase?.createClient){$('loginNotice').textContent='No se pudo inic
 db=window.supabase.createClient('https://fwwhjghxuuguipcnpdlf.supabase.co','sb_publishable_efRDEjJbksK7yXJM0WGMlA_ehsj24dC');
 const {data:{user},error:authError}=await db.auth.getUser();
 if(authError||!user){$('loginNotice').replaceChildren();$('loginNotice').append('Para administrar tus citas, ');const link=document.createElement('a');link.href='./admin.html';link.textContent='inicia sesión desde el panel';$('loginNotice').appendChild(link);return}
-const {data:members,error:memberError}=await db.from('organization_members').select('organization_id,role,organizations(name)').eq('user_id',user.id).in('role',['owner','admin']);
+const {data:members,error:memberError}=await db.from('organization_members').select('organization_id,role,organizations(name,slug)').eq('user_id',user.id).in('role',['owner','admin']);
 if(memberError){$('loginNotice').textContent='No se pudieron comprobar tus permisos: '+memberError.message;return}
 orgs=members||[];if(!orgs.length){$('loginNotice').textContent='Tu cuenta no administra ningún negocio.';return}
 orgs.forEach(m=>{const option=document.createElement('option');option.value=m.organization_id;option.textContent=m.organizations?.name||'Negocio';$('org').appendChild(option)});
